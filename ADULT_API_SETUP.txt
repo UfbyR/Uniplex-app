@@ -1,0 +1,20 @@
+UNIPLEX AdultEmbed catalogue integration
+
+Routing:
+- jav.html shows local JAV plus API JAV. API cards open AVs.html?id=VIDEO_ID&source=adultembed&type=jav.
+- aav.html shows local AAV plus API AAV. API cards open AAs.html?id=VIDEO_ID&source=adultembed&type=aav.
+- AVs.html and AAs.html keep their existing local movieData/JAVIframes playback. For source=adultembed they load metadata from AdultEmbed and use its official iframe player.
+
+API catalogue is cached separately in localStorage for six hours. Refresh requests a fresh first page; Load more requests the next page. Existing Data.js records are not modified.
+
+Important: this integration assumes AdultEmbed allows browser cross-origin API requests. If Soul Browser reports a CORS/network error, a small server-side proxy will be needed. The API response schema and filters still need live-browser verification.
+
+Use the existing javUnlocked gate. Unlocking remains required for both catalogues and detail pages.
+
+
+UPDATE v3
+- JAV catalogue results are rendered only in jav.html and open AVs.html.
+- AAV catalogue results are rendered only in aav.html and open AAs.html.
+- Video detail pages display cast/performer names and portraits when supplied by the details API.
+- JAV and AAV local catalogues use guarded IntersectionObserver batch loading and disconnect when all local entries are rendered.
+- API catalogue classification honors explicit JAV/AAV labels; when no explicit label is present, the requested catalogue endpoint determines the section.

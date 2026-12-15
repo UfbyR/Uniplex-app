@@ -1,0 +1,1201 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101014">
+<title>Network Videos</title>
+
+<style>
+/* =====================================
+   NETWORK VIDEOS — UNIPLEX THEME
+===================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    background: var(--bg-color);
+    color: var(--text-color);
+    font-family: var(--font, 'Outfit', Arial, sans-serif);
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background .25s, color .25s;
+}
+
+/* =====================================
+   HEADER
+===================================== */
+
+header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--glass-bg, var(--bg-surface));
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border-bottom: 1px solid var(--glass-border, var(--card-border));
+    padding: 15px;
+}
+
+.header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.logo {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -.5px;
+    color: var(--text-color);
+}
+
+.logo span {
+    color: var(--main-color);
+}
+
+.status {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 5px;
+}
+
+.status.connected {
+    color: #43d69b;
+}
+
+.header-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+/* =====================================
+   BUTTONS
+===================================== */
+
+button {
+    border: 1px solid var(--card-border);
+    cursor: pointer;
+    color: var(--button-text, #fff);
+    background: var(--bg-elevated);
+    border-radius: 9px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    transition: background .2s, transform .2s;
+}
+
+button:active {
+    transform: scale(.96);
+}
+
+button.primary {
+    background: var(--button-bg);
+    border-color: transparent;
+    color: var(--button-text, #fff);
+}
+
+button.primary:hover {
+    background: var(--button-bg-hover);
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+/* =====================================
+   SEARCH
+===================================== */
+
+.search-wrap {
+    margin-top: 14px;
+}
+
+.search-wrap input {
+    width: 100%;
+    padding: 13px 15px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--card-border);
+    outline: none;
+    border-radius: 10px;
+    color: var(--text-color);
+    font-family: inherit;
+    font-size: 14px;
+    transition: border-color .2s, background .2s;
+}
+
+.search-wrap input::placeholder {
+    color: var(--text-muted);
+}
+
+.search-wrap input:focus {
+    border-color: var(--main-color);
+}
+
+.search-wrap input::-webkit-search-cancel-button {
+    cursor: pointer;
+}
+
+/* =====================================
+   MAIN CONTENT
+===================================== */
+
+main {
+    padding: 16px;
+    max-width: 1400px;
+    margin: auto;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+#videoCount {
+    color: var(--text-color);
+    font-weight: bold;
+}
+
+/* =====================================
+   PREVIEW PROGRESS
+===================================== */
+
+.progress-wrap {
+    height: 3px;
+    background: var(--bg-elevated);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 15px;
+    display: none;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: var(--main-color);
+    box-shadow: 0 0 12px var(--main-color);
+    transition: width .2s;
+}
+
+/* =====================================
+   VIDEO GRID
+===================================== */
+
+.video-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fill,
+        minmax(155px, 1fr)
+    );
+    gap: 15px;
+}
+
+.video-card {
+    min-width: 0;
+    cursor: pointer;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 6px;
+    overflow: hidden;
+    transition: transform .2s, background .2s, border-color .2s;
+    animation: fadeIn .25s ease;
+}
+
+.video-card:active {
+    transform: scale(.98);
+    background: var(--card-hover);
+}
+
+@media (hover: hover) {
+    .video-card:hover {
+        background: var(--card-hover);
+        border-color: var(--main-color);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* =====================================
+   VIDEO POSTER
+===================================== */
+
+.poster {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: var(--bg-elevated);
+    border-radius: 9px;
+    overflow: hidden;
+    position: relative;
+}
+
+.poster img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* =====================================
+   POSTER PLACEHOLDER
+===================================== */
+
+.poster-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 7px;
+    color: var(--text-muted);
+    background: linear-gradient(
+        135deg,
+        var(--bg-elevated),
+        var(--bg-surface)
+    );
+}
+
+.poster-placeholder .play-icon {
+    font-size: 30px;
+    color: var(--main-color);
+}
+
+.poster-placeholder small {
+    font-size: 10px;
+    color: var(--text-muted);
+}
+
+/* =====================================
+   PLAY OVERLAY
+===================================== */
+
+.play-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,.25);
+    opacity: 0;
+    transition: opacity .2s;
+}
+
+.video-card:active .play-overlay,
+.video-card:hover .play-overlay {
+    opacity: 1;
+}
+
+.play-circle {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--main-color);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 18px;
+    box-shadow: var(--shadow-glow);
+}
+
+/* =====================================
+   DURATION
+===================================== */
+
+.duration-label {
+    position: absolute;
+    right: 7px;
+    bottom: 7px;
+    font-size: 10px;
+    color: #fff;
+    background: rgba(0,0,0,.75);
+    padding: 4px 6px;
+    border-radius: 4px;
+    z-index: 2;
+}
+
+/* =====================================
+   VIDEO INFORMATION
+===================================== */
+
+.video-title {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    margin-top: 8px;
+    padding: 0 3px;
+    color: var(--text-color);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+
+.video-path {
+    color: var(--text-muted);
+    font-size: 10px;
+    margin-top: 4px;
+    padding: 0 3px 3px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* =====================================
+   EMPTY / ERROR STATE
+===================================== */
+
+.empty {
+    text-align: center;
+    padding: 65px 15px;
+    color: var(--text-muted);
+}
+
+.empty h2 {
+    color: var(--text-color);
+    font-size: 18px;
+    margin-bottom: 9px;
+}
+
+.empty p {
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.empty button {
+    margin-top: 5px;
+}
+
+/* =====================================
+   LOADING
+===================================== */
+
+.loading {
+    text-align: center;
+    padding: 35px 10px;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+/* =====================================
+   RESPONSIVE
+===================================== */
+
+@media (min-width: 700px) {
+    .video-grid {
+        grid-template-columns: repeat(
+            auto-fill,
+            minmax(210px, 1fr)
+        );
+        gap: 20px;
+    }
+
+    header {
+        padding: 18px 24px;
+    }
+
+    main {
+        padding: 22px 24px;
+    }
+
+    .video-card {
+        padding: 8px;
+    }
+}
+
+@media (max-width: 360px) {
+    .video-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 11px;
+    }
+
+    .header-actions button {
+        padding: 9px;
+        font-size: 11px;
+    }
+
+    .logo {
+        font-size: 18px;
+    }
+}
+
+/* =====================================
+   LIGHT MODE COMPATIBILITY
+===================================== */
+
+[data-mode="light"] .play-overlay {
+    background: rgba(0,0,0,.2);
+}
+
+/* =====================================
+   SPECIAL THEME COMPATIBILITY
+===================================== */
+
+body[data-theme="stranger"] .video-card {
+    text-shadow: 0 0 6px rgba(255,0,64,.25);
+}
+
+body[data-theme="resident"] .video-card {
+    border-color: rgba(0,255,136,.2);
+}
+
+body[data-theme="jav"] .video-card {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+/* =====================================
+   SCROLLBAR
+===================================== */
+
+::-webkit-scrollbar {
+    width: 5px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-color);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--main-color);
+    border-radius: 10px;
+}
+</style>
+
+</head>
+
+<body>
+
+<header>
+    <div class="header-top">
+        <div>
+            <div class="logo">NETWORK<span>VIDEOS</span></div>
+            <div class="status" id="serverStatus">
+                Waiting for server...
+            </div>
+        </div>
+
+        <div class="header-actions">
+            <button onclick="connectServer()">Connect</button>
+            <button class="primary" onclick="loadDatabase()">Refresh</button>
+        </div>
+    </div>
+
+    <div class="search-wrap">
+        <input
+            type="search"
+            id="searchInput"
+            placeholder="Search videos..."
+            autocomplete="off"
+        >
+    </div>
+</header>
+
+<main>
+
+    <div class="info-row">
+        <span id="videoCount">0 videos</span>
+        <span id="previewStatus">Preparing previews...</span>
+    </div>
+
+    <div class="progress-wrap" id="progressWrap">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="video-grid" id="videoGrid"></div>
+
+    <div class="empty" id="emptyMessage">
+        <h2>Loading videos</h2>
+        <p>Connecting to your video server...</p>
+    </div>
+
+</main>
+
+<script>
+"use strict";
+
+/* =========================================
+   SERVER SETTINGS
+========================================= */
+
+// Change this only if your server address changes.
+const SERVER_ROOT = "http://10.118.105.125:1598/";
+
+// Database filename inside the server root.
+const DATABASE_FILE = "data.js";
+
+// Player page located alongside this HTML file.
+const PLAYER_PAGE = "Player2.html";
+
+// Number of previews generated at the same time.
+const MAX_PREVIEW_WORKERS = 2;
+
+// Seconds into the video to capture a frame.
+const PREVIEW_SECOND = 8;
+
+
+/* =========================================
+   PAGE STATE
+========================================= */
+
+let allVideos = [];
+let previewQueue = [];
+let activeWorkers = 0;
+let completedPreviews = 0;
+let totalPreviews = 0;
+let previewGeneration = 0;
+let databaseLoading = false;
+
+const grid = document.getElementById("videoGrid");
+const emptyMessage = document.getElementById("emptyMessage");
+const videoCount = document.getElementById("videoCount");
+const previewStatus = document.getElementById("previewStatus");
+const serverStatus = document.getElementById("serverStatus");
+const searchInput = document.getElementById("searchInput");
+const progressWrap = document.getElementById("progressWrap");
+const progressBar = document.getElementById("progressBar");
+
+
+/* =========================================
+   SERVER CONNECTION
+========================================= */
+
+function connectServer() {
+    // Open the server directly from a user click.
+    // The browser may display its authentication popup.
+    window.open(SERVER_ROOT, "_blank");
+}
+
+
+/* =========================================
+   LOAD DATABASE
+========================================= */
+
+function loadDatabase() {
+
+    if (databaseLoading) return;
+
+    databaseLoading = true;
+
+    serverStatus.textContent = "Connecting to server...";
+    serverStatus.classList.remove("connected");
+
+    emptyMessage.style.display = "block";
+    emptyMessage.innerHTML = `
+        <h2>Loading videos</h2>
+        <p>Reading the video database...</p>
+    `;
+
+    grid.innerHTML = "";
+
+    allVideos = [];
+
+    previewQueue = [];
+    activeWorkers = 0;
+    completedPreviews = 0;
+    totalPreviews = 0;
+
+    previewGeneration++;
+
+    progressWrap.style.display = "none";
+
+    // Remove old database script if present.
+    const oldScript = document.getElementById("videoDatabaseScript");
+
+    if (oldScript) oldScript.remove();
+
+    // Remove old global data.
+    window.networkVideos = undefined;
+
+    const script = document.createElement("script");
+
+    script.id = "videoDatabaseScript";
+
+    script.src =
+        SERVER_ROOT +
+        DATABASE_FILE +
+        "?_=" +
+        Date.now();
+
+    script.onload = function() {
+
+        databaseLoading = false;
+
+        if (!Array.isArray(window.networkVideos)) {
+
+            databaseError(
+                "Database loaded, but window.networkVideos is missing. Check data.js."
+            );
+
+            return;
+        }
+
+        allVideos = window.networkVideos.map(normalizeVideo);
+
+        allVideos = allVideos.filter(video => video.file);
+
+        serverStatus.textContent = "Connected • Database loaded";
+        serverStatus.classList.add("connected");
+
+        renderVideos();
+
+    };
+
+    script.onerror = function() {
+
+        databaseLoading = false;
+
+        serverStatus.textContent = "Could not load database";
+        serverStatus.classList.remove("connected");
+
+        databaseError(
+            "Could not load data.js. Check the server address, authentication, and file location. Try Connect first, complete authentication, then press Refresh."
+        );
+
+    };
+
+    document.body.appendChild(script);
+}
+
+
+function databaseError(message) {
+
+    emptyMessage.style.display = "block";
+
+    emptyMessage.innerHTML = `
+        <h2>Unable to load videos</h2>
+        <p>${escapeHTML(message)}</p>
+        <br>
+        <button class="primary" onclick="connectServer()">Connect to server</button>
+        <br><br>
+        <button onclick="loadDatabase()">Try again</button>
+    `;
+
+    videoCount.textContent = "0 videos";
+}
+
+
+/* =========================================
+   NORMALIZE VIDEO DATA
+========================================= */
+
+function normalizeVideo(video) {
+
+    video = video || {};
+
+    return {
+        title: String(video.title || "Unknown Video"),
+        file: String(video.file || ""),
+        poster: String(video.poster || ""),
+        duration: String(video.duration || "")
+    };
+}
+
+
+function getVideoURL(file) {
+
+    if (/^https?:\/\//i.test(file)) {
+        return file;
+    }
+
+    return SERVER_ROOT.replace(/\/+$/, "/") +
+        file.replace(/^\/+/, "");
+}
+
+
+function getPosterURL(poster) {
+
+    if (!poster) return "";
+
+    if (/^https?:\/\//i.test(poster)) {
+        return poster;
+    }
+
+    return SERVER_ROOT.replace(/\/+$/, "/") +
+        poster.replace(/^\/+/, "");
+}
+
+
+/* =========================================
+   RENDER VIDEO CARDS
+========================================= */
+
+function renderVideos() {
+
+    const query = searchInput.value.trim().toLowerCase();
+
+    const filtered = allVideos.filter(video => {
+
+        return (
+            video.title.toLowerCase().includes(query) ||
+            video.file.toLowerCase().includes(query)
+        );
+
+    });
+
+    grid.innerHTML = "";
+
+    videoCount.textContent =
+        filtered.length + " videos";
+
+    if (filtered.length === 0) {
+
+        emptyMessage.style.display = "block";
+
+        emptyMessage.innerHTML = `
+            <h2>No videos found</h2>
+            <p>Try another search.</p>
+        `;
+
+        return;
+    }
+
+    emptyMessage.style.display = "none";
+
+    // Create cards.
+    filtered.forEach((video, index) => {
+
+        const card = document.createElement("div");
+
+        card.className = "video-card";
+
+        const poster = document.createElement("div");
+        poster.className = "poster";
+
+        const placeholder = document.createElement("div");
+        placeholder.className = "poster-placeholder";
+
+        placeholder.innerHTML = `
+            <div class="play-icon">▶</div>
+            <small>Generating preview...</small>
+        `;
+
+        poster.appendChild(placeholder);
+
+        const overlay = document.createElement("div");
+        overlay.className = "play-overlay";
+        overlay.innerHTML = `
+            <div class="play-circle">▶</div>
+        `;
+
+        poster.appendChild(overlay);
+
+        if (video.duration) {
+
+            const duration = document.createElement("div");
+
+            duration.className = "duration-label";
+            duration.textContent = video.duration;
+
+            poster.appendChild(duration);
+        }
+
+        const title = document.createElement("div");
+        title.className = "video-title";
+        title.textContent = video.title;
+
+        const path = document.createElement("div");
+        path.className = "video-path";
+        path.textContent = video.file;
+
+        card.appendChild(poster);
+        card.appendChild(title);
+        card.appendChild(path);
+
+        card.addEventListener("click", function() {
+            openPlayer(video);
+        });
+
+        grid.appendChild(card);
+
+        // Use the provided poster first.
+        if (video.poster) {
+
+            const image = new Image();
+
+            image.onload = function() {
+
+                poster.replaceChild(image, placeholder);
+
+                image.style.width = "100%";
+                image.style.height = "100%";
+                image.style.objectFit = "cover";
+
+            };
+
+            image.onerror = function() {
+                queuePreview(video, poster, placeholder);
+            };
+
+            image.src = getPosterURL(video.poster);
+
+        } else {
+
+            queuePreview(video, poster, placeholder);
+
+        }
+
+    });
+
+}
+
+
+/* =========================================
+   OPEN PLAYER
+========================================= */
+
+function openPlayer(video) {
+
+    const url = getVideoURL(video.file);
+
+    const params = new URLSearchParams();
+
+    params.set("video", url);
+    params.set("title", video.title);
+
+    if (video.poster) {
+        params.set("poster", getPosterURL(video.poster));
+    }
+
+    window.location.href =
+        PLAYER_PAGE + "?" + params.toString();
+
+}
+
+
+/* =========================================
+   PREVIEW QUEUE
+========================================= */
+
+function queuePreview(video, poster, placeholder) {
+
+    previewQueue.push({
+        video: video,
+        poster: poster,
+        placeholder: placeholder,
+        generation: previewGeneration
+    });
+
+    totalPreviews++;
+
+    progressWrap.style.display = "block";
+
+    updatePreviewProgress();
+
+    processPreviewQueue();
+
+}
+
+
+function processPreviewQueue() {
+
+    while (
+        activeWorkers < MAX_PREVIEW_WORKERS &&
+        previewQueue.length > 0
+    ) {
+
+        const task = previewQueue.shift();
+
+        if (task.generation !== previewGeneration) {
+            continue;
+        }
+
+        activeWorkers++;
+
+        generatePreview(task).finally(() => {
+
+            activeWorkers--;
+
+            completedPreviews++;
+
+            updatePreviewProgress();
+
+            processPreviewQueue();
+
+        });
+
+    }
+
+}
+
+
+function updatePreviewProgress() {
+
+    if (totalPreviews === 0) {
+
+        previewStatus.textContent = "Previews ready";
+        return;
+
+    }
+
+    const percent = Math.round(
+        (completedPreviews / totalPreviews) * 100
+    );
+
+    progressBar.style.width = percent + "%";
+
+    previewStatus.textContent =
+        "Previews " + percent + "%";
+
+    if (
+        completedPreviews >= totalPreviews &&
+        activeWorkers === 0 &&
+        previewQueue.length === 0
+    ) {
+
+        previewStatus.textContent = "Preview generation finished";
+
+    }
+
+}
+
+
+/* =========================================
+   GENERATE REAL VIDEO FRAME
+========================================= */
+
+function generatePreview(task) {
+
+    return new Promise(resolve => {
+
+        const videoURL = getVideoURL(task.video.file);
+
+        const tempVideo = document.createElement("video");
+
+        let finished = false;
+
+        let timeout;
+
+        function cleanup() {
+
+            if (finished) return;
+
+            finished = true;
+
+            clearTimeout(timeout);
+
+            tempVideo.pause();
+
+            tempVideo.removeAttribute("src");
+
+            tempVideo.load();
+
+            resolve();
+
+        }
+
+        function fail() {
+
+            if (finished) return;
+
+            if (task.generation === previewGeneration) {
+
+                task.placeholder.innerHTML = `
+                    <div class="play-icon">▶</div>
+                    <small>Preview unavailable</small>
+                `;
+
+            }
+
+            cleanup();
+
+        }
+
+        function captureFrame() {
+
+            if (finished) return;
+
+            try {
+
+                const width = tempVideo.videoWidth;
+                const height = tempVideo.videoHeight;
+
+                if (!width || !height) {
+                    fail();
+                    return;
+                }
+
+                const canvas = document.createElement("canvas");
+
+                canvas.width = width;
+                canvas.height = height;
+
+                const context = canvas.getContext("2d");
+
+                context.drawImage(
+                    tempVideo,
+                    0,
+                    0,
+                    width,
+                    height
+                );
+
+                // This may fail if the server does not allow CORS.
+                const imageURL = canvas.toDataURL(
+                    "image/jpeg",
+                    0.78
+                );
+
+                if (task.generation === previewGeneration) {
+
+                    const image = new Image();
+
+                    image.onload = function() {
+
+                        if (task.generation === previewGeneration) {
+
+                            task.poster.replaceChild(
+                                image,
+                                task.placeholder
+                            );
+
+                        }
+
+                        cleanup();
+
+                    };
+
+                    image.onerror = fail;
+
+                    image.src = imageURL;
+
+                } else {
+
+                    cleanup();
+
+                }
+
+            } catch (error) {
+
+                console.warn(
+                    "Preview capture failed:",
+                    task.video.title,
+                    error
+                );
+
+                fail();
+
+            }
+
+        }
+
+        tempVideo.muted = true;
+        tempVideo.playsInline = true;
+        tempVideo.preload = "auto";
+
+        // Authentication and CORS must be supported by the server.
+        tempVideo.crossOrigin = "use-credentials";
+
+        tempVideo.addEventListener("loadedmetadata", function() {
+
+            if (finished) return;
+
+            const duration = tempVideo.duration;
+
+            if (!Number.isFinite(duration) || duration <= 0) {
+                fail();
+                return;
+            }
+
+            const seekTime = Math.min(
+                PREVIEW_SECOND,
+                Math.max(0.5, duration * 0.25)
+            );
+
+            try {
+                tempVideo.currentTime = seekTime;
+            } catch (error) {
+                fail();
+            }
+
+        });
+
+        tempVideo.addEventListener("seeked", captureFrame);
+
+        tempVideo.addEventListener("error", fail);
+
+        timeout = setTimeout(fail, 18000);
+
+        // Set crossOrigin before assigning the URL.
+        tempVideo.src = videoURL;
+
+        tempVideo.load();
+
+    });
+
+}
+
+
+/* =========================================
+   SEARCH
+========================================= */
+
+searchInput.addEventListener("input", function() {
+
+    previewGeneration++;
+
+    previewQueue = [];
+    activeWorkers = 0;
+    completedPreviews = 0;
+    totalPreviews = 0;
+
+    progressWrap.style.display = "none";
+
+    renderVideos();
+
+});
+
+
+/* =========================================
+   HTML ESCAPING
+========================================= */
+
+function escapeHTML(value) {
+
+    return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+
+}
+
+
+/* =========================================
+   START
+========================================= */
+
+loadDatabase();
+
+</script>
+
+</body>
+</html>

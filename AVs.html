@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="referrer" content="no-referrer-when-downgrade">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title id="page-title">Loading...</title>
+
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/pages.css">
+<script src="js/loader.js"></script>
+<script src="js/theme.js"></script>
+</head>
+<body>
+    <script>
+if (localStorage.getItem("javUnlocked") !== "true") {
+  document.documentElement.innerHTML = `
+    <body style="
+      margin:0;
+      height:100vh;
+      display:flex;
+      
+      
+      background:#000;
+      color:#fff;
+      font-family:Arial;
+    ">
+      <h1>Not Found</h1>
+    </body>
+  `;
+}
+</script>
+<img id="movie-thumbnail" alt="Movie Poster" />
+<div id="banner-container">
+  <img id="banner" src="movie-banner.jpg"
+alt="Movie Banner">
+  <div class="play-overlay"></div>
+</div>
+
+<div id="movie-details">
+  <div class="title-row">
+  <h1 id="title">Loading...</h1>
+  <button id="favBtn" onclick="handleFavClick()" class="fav-btn">
+    <svg class="heart-icon" viewBox="0 0 24 24">
+    <path d="M12 21s-7-4.6-9.5-9C.5 8.2 3 5 6.5 5c2 0 3.5 1 4.5 2
+             1-1 2.5-2 4.5-2C20 5 22.5 8.2 21.5 12
+             19 16.4 12 21 12 21z"/>
+  </svg>
+  </button>
+  </div>
+  <p id="description"></p>
+    <button id="back-button" onclick="history.back()">Back</button>
+  <button class="openPopupBtn btn" data-popup="popup1">Watch Now</button>
+
+
+<button id="toggleDescBtn" class="btn" style="margin-top:10px; display:none;">
+  Show more
+</button>
+  <button class="download-btn" id="download-btn">Download</button>
+  <button id="Hyper-link" class="btn">Hyper link</button>
+
+</div>
+<div class="popupOverlay" id="popup1">
+  <div class="popupContent">
+    
+    <div class="popupHeader">
+      <button class="closePopupBtn" onclick="location.reload()">X</button>
+      <button class="closePopupBtn">→</button>
+    </div>
+
+    <div class="popupBody">
+      <div id="iframeContainer"></div>
+
+      <!-- 🔥 MOVE SERVER SELECT HERE -->
+      <select id="serverSelect" class="btn" style="margin-top:10px; display:none;"></select>
+
+    </div>
+
+  </div>
+</div>
+  
+
+<!-- Popup container -->
+
+
+<h2>Cast</h2>
+<div id="actors"></div>
+
+<h2>Similar Movies</h2>
+<div id="recommended"></div>
+<script src="data/JAVIframes2.js"></script>
+<script src="data/JAVIframes.js"></script>
+<script src="data/Data.js"></script>
+<script src="js/adult-catalog.js"></script>
+<script src="data/Recommend.js"></script>
+
+<script>
+const urlParams = new URLSearchParams(window.location.search);
+            const movieId = urlParams.get("id") || "clipboard";
+
+const DEFAULT_IMG = "images/default-img.png";
+
+function isJAVUnlocked() {
+  return localStorage.getItem("javUnlocked") === "true";
+}
+
+
+function saveToHistory(item) {
+
+  const fullData = movieData?.[item.id]; // 👈 from Data.js
+
+  let list = JSON.parse(localStorage.getItem("continueWatching") || "[]");
+
+  list = list.filter(i => i.id !== item.id);
+
+  list.unshift({
+    id: item.id,
+    type: item.type,
+    title: item.title || fullData?.title,
+    thumbnail: item.thumbnail || fullData?.thumbnail,
+    link: item.link,
+    time: item.time || 0,
+    duration: item.duration || 0,
+
+    // ✅ THIS IS THE FIX
+    genres: fullData?.genres || [],
+
+    updated: Date.now()
+  });
+
+  localStorage.setItem("continueWatching", JSON.stringify(list));
+  window.dispatchEvent(new Event("historyUpdated"));
+}
+
+function getAutoRecommendations(currentId, count = 5) {
+  const allMovies = Object.entries(movieData)
+    .filter(([id, movie]) => id !== currentId && movie.type === "jav")
+    .map(([id, movie]) => ({
+      id,
+      title: movie.title || "Untitled",
+      img: movie.thumbnail || DEFAULT_IMG
+    }));
+
+  // shuffle
+  for (let i = allMovies.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [allMovies[i], allMovies[j]] = [allMovies[j], allMovies[i]];
+  }
+
+  return allMovies.slice(0, count);
+}
+
+async function displayAVContent() {
+  if (!isJAVUnlocked()) { document.body.innerHTML = "<h1>Movie not found</h1>"; return; }
+  if (window.UniplexCatalog) await window.UniplexCatalog.ready();
+  if (movieId && movieId.startsWith("apijav-") && !movieData[movieId] && window.UniplexCatalog) {
+    try { await window.UniplexCatalog.getRemoteItem("apijav", movieId.slice("apijav-".length)); } catch (e) { console.warn("Remote video details unavailable", e); }
+  }
+  if (!movieId || !movieData[movieId] || movieData[movieId].type !== "jav") {
+    document.body.innerHTML = "<h1>Movie not found</h1>";
+    return;
+  }
+
+  let movie = movieData[movieId];
+  if (!movie.providerEmbedUrl && !movie.provider && window.UniplexCatalog && window.UniplexCatalog.findMatch) {
+    const matched = await window.UniplexCatalog.findMatch("jav", movie.code || movie.id, movie.title);
+    if (matched) {
+      movie = Object.assign({}, movie, {
+        provider: matched.provider, remoteId: matched.remoteId,
+        providerEmbedUrl: matched.embedUrl, embedUrl: matched.embedUrl,
+        description: movie.description || matched.description,
+        actors: matched.actors, performers: matched.performers,
+        studio: movie.studio || matched.studio,
+        duration: movie.duration || matched.duration
+      });
+      if (window.UniplexCatalog && window.UniplexCatalog.applyEnrichment) {
+        window.UniplexCatalog.applyEnrichment(movieId, matched);
+      }
+      movieData[movieId] = movie;
+    }
+  }
+  if (movie.provider === "apijav" && window.UniplexCatalog) {
+    try {
+      const full = await window.UniplexCatalog.getDetails("apijav", movie.remoteId);
+      const performers = full.actors || full.performers || movie.performers || movie.actors || [];
+      movie = Object.assign({}, movie, {
+        description: full.description || movie.description,
+        thumbnail: full.thumbnail || full.poster || full.images?.thumbnail || movie.thumbnail,
+        duration: full.duration_seconds || full.duration || movie.duration,
+        durationText: full.duration_formatted || full.duration || movie.durationText,
+        studio: full.studio || full.network?.name || movie.studio,
+        actors: performers,
+        performers,
+        cast: performers.map(a => typeof a === 'string' ? { name: a } : { name: a.name || a.title, img: a.image || a.thumbnail || a.photo || '' }),
+        providerEmbedUrl: full.embed_url || full.embed?.url || full.player_url || movie.embedUrl || movie.providerEmbedUrl,
+        embedUrl: full.embed_url || full.embed?.url || full.player_url || movie.embedUrl
+      });
+      movieData[movieId] = movie;
+    } catch (e) { console.warn('Provider details unavailable; using cached catalogue data.', e); }
+  }
+// ✅ SET CURRENT ITEM (REQUIRED)
+window.currentId = movieId;
+window.currentType = "jav";
+window.currentTitle = movie.title || "Untitled";
+window.currentImage = movie.thumbnail || DEFAULT_IMG;
+
+  if (!isJAVUnlocked()) {
+    document.body.innerHTML = "<h1> Movie not found.</h1>";
+    return;
+  }
+
+
+
+  document.title = movie.title || "Untitled";
+  document.getElementById("page-title").innerText = movie.title || "Untitled";
+  document.getElementById("title").innerText = movie.title || "Untitled";
+  document.getElementById("description").innerText =
+    movie.description || "Description not available.";
+
+  const banner = document.getElementById("banner");
+  banner.src = movie.banner || movie.thumbnail || DEFAULT_IMG;
+  banner.onerror = () => banner.src = DEFAULT_IMG;
+
+  const thumb = document.getElementById("movie-thumbnail");
+  thumb.src = movie.thumbnail || DEFAULT_IMG;
+  thumb.onerror = () => thumb.src = DEFAULT_IMG;
+  thumb.style.display = "none";
+
+  
+
+  // Cast
+  const castList = Array.isArray(movie.cast) && movie.cast.length ? movie.cast : (movie.performers || movie.actors || []).map(actor => typeof actor === 'string' ? { name: actor } : actor);
+  if (Array.isArray(castList)) {
+  document.getElementById("actors").innerHTML = castList.map(actor => {
+    const name = actor.name || "Unknown";
+    const slug = name.replace(/\s+/g, "-"); // replace spaces with -
+
+    return `
+      <a href="Actresses.html?id=${slug}" class="actor">
+        <img
+          src="${actor.img || DEFAULT_IMG}"
+          alt="${name}"
+          onerror="this.onerror=null; this.src='${DEFAULT_IMG}';"
+        >
+        <p>${name}</p>
+      </a>
+    `;
+  }).join("");
+}
+  // Recommendations
+  const autoRecs = getAutoRecommendations(movieId);
+  document.getElementById("recommended").innerHTML = autoRecs.map(rec => `
+    <a href="AVs.html?id=${rec.id}" class="recommend">
+      <img 
+        src="${rec.img || DEFAULT_IMG}" 
+        alt="${rec.title}"
+        onerror="this.onerror=null; this.src='${DEFAULT_IMG}';"
+      >
+      <p>${rec.title}</p>
+    </a>
+  `).join("");
+}
+
+
+
+if (window.dataReady) {
+  window.dataReady.then(displayAVContent);
+} else {
+  displayAVContent();
+}
+// ✅ UPDATE FAVORITE ICON (SAFE TIMING)
+updateFavIcon({
+  id: movieId,
+  type: "jav"
+});
+</script>
+
+<script>      
+// Watch Now button - fullscreen mode      
+
+
+
+// Download button
+document.getElementById("download-btn").addEventListener("click", function () {
+  const currentMovie = window.movieData && window.movieData[movieId];
+  if (currentMovie && currentMovie.provider) {
+    alert("This provider uses an embedded player and does not provide a downloadable video file here.");
+    return;
+  }
+  const iframe = document.querySelector("#iframeContainer iframe");
+  if (!iframe || !iframe.src) {
+    alert("Please click 'Watch Now' first so the video can load.");
+    return;
+  }
+  const videoUrl = iframe.src;
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  if (isAndroid) {
+    try {
+      const cleanUrl = videoUrl.replace(/^https?:\/\//, '');
+      const intentUrl = `intent://${cleanUrl}#Intent;scheme=https;package=idm.internet.download.manager;end`;
+      window.location.href = intentUrl;
+    } catch (err) {
+      alert("Error launching 1DM: " + err.message);
+    }
+  } else {
+    const a = document.createElement("a");
+    a.href = videoUrl;
+    a.download = "video.mp4";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+});
+</script>
+
+<script>
+/* ===============================
+   ❤️ FAVORITES SYSTEM (FINAL)
+================================ */
+
+function getFavorites() {
+  return JSON.parse(localStorage.getItem("favorites") || "[]");
+}
+
+function saveFavorites(list) {
+  localStorage.setItem("favorites", JSON.stringify(list));
+}
+
+function toggleFavorite(item) {
+  let list = getFavorites();
+
+  const index = list.findIndex(f => f.id === item.id && f.type === item.type);
+
+  if (index !== -1) {
+    list.splice(index, 1); // remove
+  } else {
+    item.updated = Date.now();
+    list.push(item);
+  }
+
+  saveFavorites(list);
+  updateFavIcon(item);
+}
+
+function handleFavClick() {
+  if (!window.currentId) return;
+
+  const item = {
+    id: window.currentId,
+    type: window.currentType,
+    title: window.currentTitle,
+    img: window.currentImage
+  };
+
+  toggleFavorite(item);
+}
+
+function updateFavIcon(item) {
+  const btn = document.getElementById("favBtn");
+  if (!btn) return;
+
+  const list = getFavorites();
+  const exists = list.some(f => f.id === item.id && f.type === item.type);
+
+  btn.classList.toggle("active", exists);
+}
+
+</script>
+<script src="js/Main.js"></script>
+
+<script>
+// --------------------
+// OPEN POPUP
+// --------------------
+document.addEventListener("DOMContentLoaded", () => {
+  const btn = document.querySelector(".openPopupBtn");
+  if (!btn) return;
+
+  btn.addEventListener("click", () => {
+  const popup = document.getElementById("popup1");
+  const selector = document.getElementById("serverSelect");
+
+  popup.style.display = "flex";
+
+  loadMovieIframe(movieId); // ALWAYS refresh cleanly
+  saveToHistory({
+  id: movieId,
+  type: "jav",
+  title: document.getElementById("title").innerText,
+  thumbnail: document.getElementById("movie-thumbnail").src,
+  link: `AVs.html?id=${movieId}`,
+  time: 0,
+  duration: 0
+});
+});
+});
+// --------------------
+// CLOSE POPUP
+// --------------------
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('closePopupBtn')) {
+    e.target.closest('.popupOverlay').style.display = 'none';
+  }
+});
+
+// --------------------
+// DRAG ONLY FROM HEADER
+// --------------------
+document.querySelectorAll('.popupHeader').forEach(header => {
+  const popup = header.closest('.popupContent');
+  let dragging = false;
+  let startX = 0, startY = 0, x = 0, y = 0;
+
+  header.addEventListener('mousedown', startDrag);
+  header.addEventListener('touchstart', startDrag, { passive: false });
+
+  function startDrag(e) {
+    dragging = true;
+    const p = e.touches ? e.touches[0] : e;
+    startX = p.clientX - x;
+    startY = p.clientY - y;
+
+    document.addEventListener('mousemove', drag);
+    document.addEventListener('touchmove', drag, { passive: false });
+    document.addEventListener('mouseup', stopDrag);
+    document.addEventListener('touchend', stopDrag);
+  }
+
+  function drag(e) {
+    if (!dragging) return;
+    const p = e.touches ? e.touches[0] : e;
+    x = p.clientX - startX;
+    y = p.clientY - startY;
+    popup.style.transform = `translate(${x}px, ${y}px)`;
+  }
+
+  function stopDrag() {
+    dragging = false;
+    document.removeEventListener('mousemove', drag);
+    document.removeEventListener('touchmove', drag);
+    document.removeEventListener('mouseup', stopDrag);
+    document.removeEventListener('touchend', stopDrag);
+  }
+});
+// === Remote Control Navigation for Buttons + Server + Cast + Recommended ===
+document.addEventListener('DOMContentLoaded', () => {
+  const btnItems = Array.from(document.querySelectorAll('#movie-details button'));
+  const serverSelect = document.getElementById('serverSelect');
+  const castItems = Array.from(document.querySelectorAll('#actors .actor'));
+  const recItems = Array.from(document.querySelectorAll('#recommended .recommend'));
+
+  // Include server select as "focusable item" if visible
+  const firstRow = serverSelect && serverSelect.style.display !== "none"
+    ? [...btnItems, serverSelect]
+    : btnItems;
+
+  const rows = [firstRow, castItems, recItems]; // 3 rows
+  let currentRow = 0;
+  let currentIndex = 0;
+
+  function focusItem(rowIndex, itemIndex) {
+    const items = rows[rowIndex];
+    if (!items || items.length === 0) return;
+
+    // skip disabled items
+    while (itemIndex < items.length && items[itemIndex].disabled) itemIndex++;
+    if (itemIndex >= items.length) itemIndex = items.length - 1;
+
+    items[itemIndex].focus();
+    currentRow = rowIndex;
+    currentIndex = itemIndex;
+
+    // scroll into view for cast/recommended items
+    if (rowIndex > 0) {
+      items[itemIndex].scrollIntoView({ behavior: 'smooth', inline: 'center' });
+    }
+  }
+
+  // Initial focus
+  focusItem(0, 0);
+
+  document.addEventListener('keydown', (e) => {
+    const items = rows[currentRow];
+    if (!items || items.length === 0) return;
+
+    switch (e.key) {
+      case 'ArrowRight':
+        focusItem(currentRow, currentIndex + 1);
+        e.preventDefault();
+        break;
+      case 'ArrowLeft':
+        focusItem(currentRow, currentIndex - 1);
+        e.preventDefault();
+        break;
+      case 'ArrowDown':
+        for (let r = currentRow + 1; r < rows.length; r++) {
+          if (rows[r].length > 0) {
+            focusItem(r, 0);
+            break;
+          }
+        }
+        e.preventDefault();
+        break;
+      case 'ArrowUp':
+        for (let r = currentRow - 1; r >= 0; r--) {
+          if (rows[r].length > 0) {
+            focusItem(r, 0);
+            break;
+          }
+        }
+        e.preventDefault();
+        break;
+      case 'Enter':
+        const currentItem = items[currentIndex];
+        if (!currentItem.disabled) {
+          if (currentItem.tagName === "SELECT") {
+            // Open dropdown for remote (simulated click)
+            currentItem.focus();
+          } else {
+            currentItem.click();
+          }
+        }
+        e.preventDefault();
+        break;
+    }
+  });
+});
+
+// Get button
+const openBtn = document.getElementById('Hyper-link');
+
+// Safety check
+if (!openBtn) {
+    console.error('Button with id "Hyper-link" not found');
+}
+
+// Example: movieId must exist
+// const movieId = "abc123";
+
+// Enable button by default
+openBtn.disabled = false;
+openBtn.title = "Open video";
+
+// Click handler
+openBtn.addEventListener('click', () => {
+    if (typeof movieId === 'undefined' || !movieId) {
+        alert("Video ID not found.");
+        return;
+    }
+
+    const targetUrl = `https://missav.live/en/${movieId}`;
+
+    // Try opening new tab (user gesture)
+    const newTab = window.open(targetUrl, '_blank');
+
+    // Popup blocked or Soul Browser restriction
+    if (!newTab || newTab.closed || typeof newTab.closed === 'undefined') {
+        // Fallback to same-tab navigation
+        window.location.href = targetUrl;
+    }
+});
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const hyperBtn = document.getElementById('Hyper-link');
+
+    if (!hyperBtn) return;
+
+    // Create the "Paste HLS" button
+    const pasteBtn = document.createElement('button');
+    pasteBtn.textContent = "Paste HLS";
+    pasteBtn.style.position = 'fixed';
+    pasteBtn.style.bottom = '20px';
+    pasteBtn.style.left = '20px';
+    pasteBtn.style.padding = '10px 15px';
+    pasteBtn.style.background = 'var(--main-color)';
+    pasteBtn.style.color = '#fff';
+    pasteBtn.style.border = 'none';
+    pasteBtn.style.borderRadius = '6px';
+    pasteBtn.style.cursor = 'pointer';
+    pasteBtn.style.zIndex = 99999;
+
+// hover colors
+const normalBg = 'var(--main-color)';
+const hoverBg = 'var(--button-bg-hover)';
+
+pasteBtn.addEventListener('mouseenter', () => {
+  pasteBtn.style.background = hoverBg;
+});
+
+pasteBtn.addEventListener('mouseleave', () => {
+  pasteBtn.style.background = normalBg;
+});
+    // Disabled initially
+    pasteBtn.disabled = true;
+    pasteBtn.title = "Click Hyper-link first to enable";
+
+    document.body.appendChild(pasteBtn);
+
+    // Enable paste button only after Hyper-link click
+    hyperBtn.addEventListener('click', () => {
+        pasteBtn.disabled = false;
+        pasteBtn.title = "Click to paste HLS link";
+    });
+
+    // On clicking paste button
+    pasteBtn.addEventListener('click', async () => {
+        try {
+            let hlsLink = '';
+
+            // Try to read clipboard first
+            try {
+                const text = await navigator.clipboard.readText();
+                if (text && text.includes(".m3u8")) hlsLink = text;
+            } catch (err) {
+                console.warn("Clipboard access denied, will prompt manually.");
+            }
+
+            // If clipboard failed or empty, ask user to paste manually
+            if (!hlsLink) {
+                hlsLink = prompt("Paste your HLS link (.m3u8) here:");
+            }
+
+            if (!hlsLink || !hlsLink.includes(".m3u8")) {
+                alert("Invalid HLS link!");
+                return;
+            }
+
+            // Get movieId from URL
+
+
+            const playerUrl = `Player1.html?id=${encodeURIComponent(movieId)}&video=${encodeURIComponent(hlsLink)}`;
+            window.open(playerUrl, "_blank");
+
+        } catch (err) {
+            console.error(err);
+            alert("Failed to get HLS link.");
+        }
+    });
+});
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const desc = document.getElementById("description");
+  const btn = document.getElementById("toggleDescBtn");
+
+  if (!desc || !btn) return;
+
+  // Wait until description text is injected
+  setTimeout(() => {
+    if (desc.textContent.trim().length > 120) {
+      desc.classList.add("clamped");
+      btn.style.display = "inline-block";
+    }
+  }, 100);
+
+  btn.addEventListener("click", () => {
+    const isClamped = desc.classList.toggle("clamped");
+    btn.textContent = isClamped ? "Show more" : "Show less";
+  });
+});
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const bannerContainer = document.getElementById("banner-container");
+
+  // Wait until movieData is loaded
+  
+  if (!movieId || !movieData[movieId]) return;
+
+  const slug = movieId.toLowerCase(); // lowercase for URL
+  const previewUrl = `https://fourhoi.com/${slug}/preview.mp4`;
+
+  bannerContainer.addEventListener("click", () => {
+    bannerContainer.innerHTML = `
+      <video autoplay muted loop playsinline style="width:100%; height:auto;">
+        <source src="${previewUrl}" type="video/mp4">
+      </video>
+    `;
+  });
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  const checkReady = setInterval(() => {
+    if (window.currentId && window.currentType) {
+      updateFavIcon({
+        id: window.currentId,
+        type: window.currentType
+      });
+      clearInterval(checkReady);
+    }
+  }, 50);
+});
+function triggerHistorySync() {
+  window.dispatchEvent(new Event("historyUpdated"));
+}
+
+</script>
+<script src="js/18res.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Swap Puzzle</title>
+<link rel="stylesheet" href="style.css">
+    <script src="Data.js"></script>
+<script src="levels.js"></script>
+<script src="script-swap.js"></script>
+</head>
+<body>
+<h1>Swap Puzzle</h1>
+<div id="gameArea"></div>
+<button onclick="location.href='play.html'">← Back</button>
+<script>
+  window.onload = function() {
+  const level = JSON.parse(localStorage.getItem('currentLevel'));
+  if (!level || level.mode !== 'swap') return alert('No swap level selected.');
+
+  const container = document.getElementById('gameArea');
+  container.innerHTML = '';
+  const size = 3;
+  container.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+
+  let tiles = [];
+  for (let i = 0; i < size*size; i++) {
+    const tile = document.createElement('div');
+    tile.classList.add('tile');
+    tile.style.backgroundImage = `url(${level.image})`;
+    tile.style.backgroundSize = `${size*100}% ${size*100}%`;
+    const row = Math.floor(i / size);
+    const col = i % size;
+    tile.style.backgroundPosition = `${(col/(size-1))*100}% ${(row/(size-1))*100}%`;
+    tile.dataset.index = i;
+    container.appendChild(tile);
+    tiles.push(tile);
+  }
+
+  // Shuffle
+  for (let i=0;i<100;i++){
+    const a=Math.floor(Math.random()*tiles.length);
+    const b=Math.floor(Math.random()*tiles.length);
+    swapTiles(a,b);
+  }
+
+  let first = null;
+  tiles.forEach((tile, idx)=>{
+    tile.addEventListener('click', ()=>{
+      if (!first) { first = idx; tile.style.border='2px solid yellow'; return; }
+      swapTiles(first, idx);
+      tiles[first].style.border='1px solid #222';
+      first = null;
+      checkWin();
+    });
+  });
+
+  function swapTiles(i,j){
+    const temp = tiles[i].style.backgroundPosition;
+    tiles[i].style.backgroundPosition = tiles[j].style.backgroundPosition;
+    tiles[j].style.backgroundPosition = temp;
+  }
+
+  function checkWin(){
+  for(let i=0;i<tiles.length;i++){
+    const row=Math.floor(i/size);
+    const col=i%size;
+    const correctPos=`${(col/(size-1))*100}% ${(row/(size-1))*100}%`;
+    if(tiles[i].style.backgroundPosition!==correctPos) return;
+  }
+
+  // 🔑 Unlock next level
+  completeLevel(level.id);
+
+  alert('🎉 Swap Puzzle Completed!');
+  location.href='play.html';
+}
+};
+</script>
+</body>
+</html>

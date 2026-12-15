@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jigsaw Puzzle</title>
+<link rel="stylesheet" href="style.css">
+    <script src="Data.js"></script>
+<script src="levels.js"></script> <!-- Levels system -->
+<style>
+  #grid {
+    display: grid;
+    margin: 20px auto;
+    border: 2px solid #222;
+  }
+  .cell {
+    border: 1px solid #222;
+    box-sizing: border-box;
+  }
+  #pieces {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: 20px;
+    gap: 5px;
+    justify-content: center;
+  }
+  .piece {
+    cursor: grab;
+    border: 1px solid #222;
+    box-sizing: border-box;
+  }
+</style>
+</head>
+<body>
+<h1>Jigsaw Puzzle</h1>
+<div id="grid"></div>
+<div id="pieces"></div>
+<button onclick="location.href='play.html'">← Back</button>
+
+<script>
+window.onload = function(){
+  const level = JSON.parse(localStorage.getItem('currentLevel'));
+  if(!level || level.mode!=='jigsaw') return alert('No jigsaw level selected.');
+
+  const piecesContainer = document.getElementById('pieces');
+  const gridContainer = document.getElementById('grid');
+  const totalPieces = level.pieces || 9;
+
+  // --- Determine square-ish grid ---
+  const cols = Math.ceil(Math.sqrt(totalPieces));
+  const rows = Math.ceil(totalPieces / cols);
+  const cellSize = 100;
+
+  gridContainer.style.gridTemplateColumns = `repeat(${cols}, ${cellSize}px)`;
+  gridContainer.style.gridTemplateRows = `repeat(${rows}, ${cellSize}px)`;
+  gridContainer.style.width = `${cols * cellSize}px`;
+  gridContainer.style.height = `${rows * cellSize}px`;
+
+  let cells = [];
+  let dragged = null;
+
+  // --- Create grid cells ---
+  for(let i=0;i<rows*cols;i++){
+    const cell = document.createElement('div');
+    cell.classList.add('cell');
+    cell.dataset.index = i;
+    cell.style.width = `${cellSize}px`;
+    cell.style.height = `${cellSize}px`;
+    gridContainer.appendChild(cell);
+    cells.push(cell);
+
+    cell.addEventListener('dragover', e=>e.preventDefault());
+    cell.addEventListener('drop', e=>{
+      if(!dragged) return;
+      if(cell.childNodes.length===0){
+        cell.appendChild(dragged);
+        dragged.style.position='static';
+        dragged=null;
+        checkWin();
+      }
+    });
+  }
+
+  // --- Create pieces ---
+  let tiles = [];
+  for(let i=0;i<totalPieces;i++){
+    const tile = document.createElement('div');
+    tile.classList.add('piece');
+    tile.dataset.correct = i;
+    tile.style.width = `${cellSize}px`;
+    tile.style.height = `${cellSize}px`;
+
+    const row = Math.floor(i / cols);
+    const col = i % cols;
+    tile.style.backgroundImage = `url(${level.image})`;
+    tile.style.backgroundSize = `${cols*100}% ${rows*100}%`;
+    tile.style.backgroundPosition = `${(col/(cols-1))*100}% ${(row/(rows-1))*100}%`;
+    tile.style.backgroundRepeat = 'no-repeat';
+
+    tile.draggable = true;
+    tile.addEventListener('dragstart', e => { dragged = tile; });
+    tiles.push(tile);
+  }
+
+  // --- Shuffle pieces ---
+  for(let i=tiles.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
+  }
+
+  tiles.forEach(t => piecesContainer.appendChild(t));
+
+  // --- Check win ---
+  function checkWin(){
+    for(let i=0;i<totalPieces;i++){
+      if(cells[i].childNodes.length===0) return;
+      if(parseInt(cells[i].childNodes[0].dataset.correct)!==i) return;
+    }
+
+    // 🔑 Unlock next level
+    completeLevel(level.id);
+
+    alert('🎉 Jigsaw Puzzle Completed!');
+    location.href='play.html';
+  }
+};
+</script>
+</body>
+</html>

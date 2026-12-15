@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Newly Added</title>
+<link rel="stylesheet" href="css/theme.css">
+<script src="js/loader.js"></script>
+<script src="js/render.js"></script>
+<style>
+
+
+  body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 20px;
+  }
+
+  h1, h2 { margin-bottom: 16px; color: var(--text-color); text-align: center; }
+  .locked-message { color: var(--main-color); font-size: 2rem; margin-top: 100px; text-align: center; }
+
+  /* Back button */
+.back-button {
+  background: var(--bg-color);
+  border: 1px solid rgba(255,255,255,0.2);
+  
+  font-size: 13px;
+  
+  color: var(--text-color);
+  
+  border-radius: 6px;
+width: 55px;
+
+  padding: 9px 9px;
+
+  cursor: pointer;
+  
+}
+.back-button:hover {
+  background: var(--main-color);
+}
+  /* Movie grid */
+  .movie-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+  }
+  .card {
+    width: 150px;
+    text-align: center;
+    text-decoration: none;
+    color: var(--text-color);
+    transition: transform 0.2s ease;
+  }
+  .card:hover { transform: scale(1.05);
+  box-shadow: var(--card-hover)}
+  .card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  background-image: var(--card-eef);
+  background-repeat: no-repeat;
+
+
+  /* ✅ AUTO FIT TO CARD */
+  background-size: contain;
+
+  opacity: 0;
+  transform: scale(0.8);
+  transition: 0.25s ease;
+
+  pointer-events: none;
+  z-index: 10;
+}
+
+ .card:hover::after {
+  opacity: 1;
+  transform: scale(1.05);
+  filter: drop-shadow(0 0 15px var(--card-hover));
+}
+  .poster {
+    width: 100%;
+    aspect-ratio: 2/3;
+    object-fit: cover;
+    border-radius: 8px;
+    background-color: #000;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    object-position: right center; /* THIS MAKES RIGHT SIDE SHOW */
+  }
+.info {
+  padding: 8px;
+}
+
+.title {
+  font-size: 14px;
+  font-weight: bold;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+</style>
+</head>
+<body>
+    <script>
+if (localStorage.getItem("javUnlocked") !== "true") {
+  document.documentElement.innerHTML = `
+    <body style="
+      margin:0;
+      height:100vh;
+      display:flex;
+      
+      
+      background:#000;
+      color:#fff;
+      font-family:Arial;
+    ">
+      <h1>Not Found</h1>
+    </body>
+  `;
+}
+</script>
+<div id="content-wrapper">
+  <button class="back-button" onclick="history.back()">Back</button>
+  <h1>Newly Added</h1>
+
+  <h2 id="jav-heading">JAV</h2>
+  <div id="jav-container" class="movie-container"></div>
+
+  <h2 id="aav-heading">AAV</h2>
+  <div id="aav-container" class="movie-container"></div>
+</div>
+
+
+<script src="data/data.js"></script>
+<script>
+  
+  function isJAVUnlocked() {
+    return localStorage.getItem("javUnlocked") === "true";
+  }
+
+  function getQueryParam(param) {
+    return new URLSearchParams(window.location.search).get(param);
+  }
+const DEFAULT_IMG = "images/default-img.png";
+  const section = getQueryParam("id"); // 'jav' or 'aav'
+  const contentWrapper = document.getElementById('content-wrapper');
+
+  if (!isJAVUnlocked()) {
+  contentWrapper.innerHTML = '<div class="locked-message">ERROR 404 NOT Found.</div>';
+} else {
+
+  const javContainer = document.getElementById('jav-container');
+  const aavContainer = document.getElementById('aav-container');
+  const javHeading = document.getElementById('jav-heading');
+  const aavHeading = document.getElementById('aav-heading');
+
+  // hide all first
+  javContainer.style.display = 'none';
+  javHeading.style.display = 'none';
+  aavContainer.style.display = 'none';
+  aavHeading.style.display = 'none';
+
+  // WAIT for data
+  const start = () => {
+    renderJAV();
+    renderAAV();
+
+    // show based on section
+    if (section === 'jav') {
+      javContainer.style.display = 'flex';
+      javHeading.style.display = 'block';
+    } 
+    else if (section === 'aav') {
+      aavContainer.style.display = 'flex';
+      aavHeading.style.display = 'block';
+    } 
+    else {
+      javContainer.style.display = 'flex';
+      javHeading.style.display = 'block';
+      aavContainer.style.display = 'flex';
+      aavHeading.style.display = 'block';
+    }
+  };
+
+  if (window.dataReady) {
+    window.dataReady.then(start);
+  } else {
+    start();
+  }
+}
+
+  // Render functions
+function getLatestByType(type, limit = 20) {
+  if (!window.movieArray) return [];
+
+  return window.movieArray
+    .filter(m => m && m.type === type)
+    .slice(-limit)        // last added items
+    .reverse();           // show newest first
+}
+function renderJAV() {
+  const container = document.getElementById("jav-container");
+  container.innerHTML = "";
+
+  const list = getLatestByType("jav", 20);
+
+  list.forEach(item => {
+    renderCard(item, {
+      mode: "compact",
+      useAnchor: true,
+      showInfo: false,
+      container
+    });
+  });
+}
+function renderAAV() {
+  const container = document.getElementById("aav-container");
+  container.innerHTML = "";
+
+  const list = getLatestByType("aav", 20);
+
+  list.forEach(item => {
+    renderCard(item, {
+      mode: "compact",
+      useAnchor: true,
+      showInfo: false,
+      container
+    });
+  });
+}
+  // Apply saved theme
+
+</script>
+<script src="js/18res.js"></script>
+<script src="js/theme.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Play - Level Select</title>
+  <link rel="stylesheet" href="style.css">
+      <script src="Data.js"></script>
+  <script src="levels.js"></script>
+  <style>
+    #levelGrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+    #levelGrid button {
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #4CAF50;
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+      transition: 0.2s;
+    }
+    #levelGrid button:hover:not(.locked) {
+      background: #45a049;
+    }
+    #levelGrid button.locked {
+      background: #aaa;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <h1>Select Level</h1>
+  <div id="levelGrid"></div>
+  <button onclick="location.href='index.html'">← Home</button>
+
+  <script>
+    // Map game modes to HTML files (Dot Connect removed)
+    const modeMap = {
+      slide: 'slide.html',
+      swap: 'swap.html',
+      jigsaw: 'jigsaw.html',
+      brick: 'brick.html'
+    };
+
+    window.onload = function() {
+      // Refresh progress from localStorage
+      loadProgress();
+
+      const grid = document.getElementById('levelGrid');
+      grid.innerHTML = '';
+
+      levels.forEach(level => {
+        // Skip dot connect levels
+        if(level.mode === 'dotconnect') return;
+
+        const btn = document.createElement('button');
+
+        // Display proper mode label
+        let modeLabel = '';
+        switch (level.mode) {
+          case 'slide': modeLabel = 'Slide'; break;
+          case 'swap': modeLabel = 'Swap'; break;
+          case 'jigsaw': modeLabel = 'Jigsaw'; break;
+          case 'brick': modeLabel = 'Brick'; break;
+          default: modeLabel = 'Unknown';
+        }
+
+        btn.innerText = `${modeLabel} Lvl ${level.id}`;
+
+        if (!level.unlocked) {
+          btn.disabled = true;
+          btn.classList.add('locked');
+        } else {
+          btn.onclick = () => {
+            // Store selected level
+            localStorage.setItem('currentLevel', JSON.stringify(level));
+            // Navigate to the correct page
+            const target = modeMap[level.mode];
+            if (target) location.href = target;
+            else alert('No page defined for this game mode.');
+          };
+        }
+
+        grid.appendChild(btn);
+      });
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Actress Gallery</title>
+<link rel="stylesheet" href="css/theme.css">
+<script src="js/loader.js"></script>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  margin: 0;
+  padding: 0;
+}
+h2 {
+  margin-left: 20px;
+  margin-top: 30px;
+  text-transform: capitalize;
+  color: var(--text-color);
+}
+.gallery-container {
+  padding: 20px;
+  position: relative;
+}
+.gallery {
+  display: flex;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  padding: 10px;
+}
+.gallery::-webkit-scrollbar { display: none; }
+.actress-card {
+  position: relative;
+  min-width: 200px;
+  height: 300px;
+  margin-right: 15px;
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.3s;
+  background: var(--card-bg);
+}
+.actress-card:hover {
+  transform: scale(1.1);
+  background-color: var(--card-hover);
+}
+.actress-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.actress-name {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 10px;
+  background: rgba(0, 0, 0, 0.7);
+  text-align: center;
+  font-size: 18px;
+  color: #fff;
+}
+.scroll-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: var(--button-bg);
+  border: none;
+  padding: 10px;
+  cursor: pointer;
+  font-size: 20px;
+  border-radius: 50%;
+  z-index: 10;
+  color: #000;
+  transition: background-color 0.3s;
+}
+.scroll-btn:hover {
+  background: var(--button-bg-hover);
+  }
+.left-btn { left: 5px; }
+.right-btn { right: 5px; }
+.fullscreen-img-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0,0,0,0.9);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+.fullscreen-img-container img {
+  max-width: 90%;
+  max-height: 90%;
+}
+.close-btn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  font-size: 30px;
+  color: white;
+  background-color: rgba(0,0,0,0.7);
+  border: none;
+  border-radius: 50%;
+  padding: 10px;
+  cursor: pointer;
+}
+
+.back-button {
+  background-color: var(--button-bg);
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  font-size: 16px;
+  font-weight: bold;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  font-family: Arial, sans-serif;
+  display: inline-block;
+  margin: 20px;
+}
+.back-button:hover { background-color: var(--button-bg-hover); }
+.type-bar {
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.type-bar input {
+  width: 80px;
+  padding: 5px;
+  font-size: 16px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+}
+.type-bar button {
+  background-color: var(--button-bg);
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+}
+.type-bar button:hover { background-color: var(--button-bg-hover); }
+.type-bar select {
+  padding: 5px;
+  font-size: 16px;
+  border-radius: 4px;
+}
+</style>
+</head>
+<body>
+<div id="content-wrapper"></div>
+
+<div class="type-bar">
+  <select id="actressSelect" style="display:none;" onchange="filterActress()">
+    <option value="all">All Actresses</option>
+  </select>
+  <input type="number" id="imageNumberInput" placeholder="Enter image number" min="1">
+  <button onclick="goToImage()">Go</button>
+</div>
+
+<button class="back-button" onclick="history.back()">Back</button>
+
+<div class="fullscreen-img-container" id="fullscreenImgContainer">
+  <button class="close-btn" onclick="closeFullscreen()">X</button>
+  <img id="fullscreenImg" src="" alt="Fullscreen Image" />
+</div>
+<script src="data/Remote-gallery.js"></script>
+<script src="data/Remote-gallery2.js"></script>
+<script src="js/theme.js"></script>
+<script>
+const actresses = {
+  "Momona-Koibuchi": {displayName:"Momona Koibuchi",imageFolder:"images/Momona Koibuchi/Momona Koibuchi",type:"local",totalImages:244,startIndex:3},
+  "Nagi-Hikaru": {displayName:"Nagi Hikaru",imageFolder:"images/Nagi Hikaru/Nagi Hikaru",type:"local",totalImages:121,startIndex:11},
+  "Himari": {displayName:"Himari",imageFolder:"images/Himari/Himari",type:"local",totalImages:162,startIndex:3},
+  "ALYX-STAR": {displayName:"ALYX STAR",imageFolder:"images/ALYX STAR/ALYX STAR",type:"local",totalImages:64,startIndex:2},
+  "Mei-Washio": {displayName:"Mei Washio",imageFolder:"images/Mei Washio/Mei Washio",type:"local",totalImages:270,startIndex:1},
+  "Angela-White": {displayName:"Angela White",imageFolder:"images/Angela White/Angela White",type:"local",totalImages:596,startIndex:1},
+  "Mina-Kitano": {displayName:"Mina Kitano",imageFolder:"images/Mina Kitano/Mina Kitano",type:"local",totalImages:237,startIndex:1},
+  "Ai-Kano": {displayName:"Ai Kano",imageFolder:"images/Ai Kano/Ai Kano",type:"local",totalImages:425,startIndex:1}
+};
+
+for(let i=1;i<=10;i++){
+  Object.assign(
+    actresses,
+    window["remoteActresses" + (i === 1 ? "" : i)] || {}
+  );
+}
+
+function buildRemoteImages(actressData){
+  if(!actressData || !actressData.gallery) return [];
+
+  const images = [];
+
+  actressData.gallery.forEach(item=>{
+    if(!item.code || !item.count) return;
+
+    images.push(
+      `https://pics.dmm.co.jp/digital/video/${item.code}/${item.code}jp-${item.count}.jpg`
+    );
+  });
+
+  return images;
+}
+
+function isJAVUnlocked(){
+  return localStorage.getItem("javUnlocked") === "true";
+}
+
+function getQueryParam(param){
+  return new URLSearchParams(window.location.search).get(param);
+}
+
+const id = getQueryParam("id");
+const contentWrapper = document.getElementById("content-wrapper");
+const actressSelect = document.getElementById("actressSelect");
+
+if(!isJAVUnlocked()){
+  document.body.innerHTML = "<h1>NOT found.</h1>";
+}else{
+  if(id && id in actresses){
+    renderGallery([actresses[id]]);
+  }else{
+    actressSelect.style.display = "inline-block";
+
+    for(const key in actresses){
+      const opt = document.createElement("option");
+      opt.value = key;
+      opt.textContent = actresses[key].displayName;
+      actressSelect.appendChild(opt);
+    }
+
+    renderGallery(Object.values(actresses));
+  }
+}
+
+function renderGallery(actressList){
+  contentWrapper.innerHTML = "";
+
+  actressList.forEach(actress=>{
+
+    const section = document.createElement("div");
+    section.classList.add("actress-section");
+    section.dataset.actressId = actress.displayName.replace(/\s+/g,"-");
+
+    section.innerHTML = `
+      <h2>${actress.displayName} Gallery</h2>
+      <div class="gallery-container">
+        <button class="scroll-btn left-btn" onclick="scrollGallerySection(this,-1)">&#10094;</button>
+        <div class="gallery"></div>
+        <button class="scroll-btn right-btn" onclick="scrollGallerySection(this,1)">&#10095;</button>
+      </div>
+    `;
+
+    contentWrapper.appendChild(section);
+
+    const gallery = section.querySelector(".gallery");
+
+    if(actress.type === "remote"){
+
+      const remoteImages = buildRemoteImages(actress);
+
+      remoteImages.forEach((url,index)=>{
+
+        const card = document.createElement("div");
+        card.classList.add("actress-card");
+        card.dataset.imageNumber = index + 1;
+
+        const img = document.createElement("img");
+        img.dataset.src = url;
+        img.src = "images/default-img.png";
+        img.alt = `${actress.displayName} ${index+1}`;
+        img.loading = "lazy";
+        img.onclick = ()=>openFullscreen(url);
+
+        const nameDiv = document.createElement("div");
+        nameDiv.classList.add("actress-name");
+        nameDiv.textContent = actress.displayName;
+
+        card.appendChild(img);
+        card.appendChild(nameDiv);
+        gallery.appendChild(card);
+
+      });
+
+    }else{
+
+      for(let i=actress.startIndex;i<=actress.totalImages;i++){
+
+        const card = document.createElement("div");
+        card.classList.add("actress-card");
+        card.dataset.imageNumber = i;
+
+        const img = document.createElement("img");
+        img.dataset.src = `${actress.imageFolder}${i}.jpg`;
+        img.src = "images/default-img.png";
+        img.alt = `${actress.displayName} ${i}`;
+        img.loading = "lazy";
+        img.onclick = ()=>openFullscreen(img.src);
+
+        const nameDiv = document.createElement("div");
+        nameDiv.classList.add("actress-name");
+        nameDiv.textContent = actress.displayName;
+
+        card.appendChild(img);
+        card.appendChild(nameDiv);
+        gallery.appendChild(card);
+
+      }
+
+    }
+
+  });
+
+  initLazyLoading();
+}
+
+function scrollGallerySection(btn,direction){
+  const gallery = btn.parentElement.querySelector(".gallery");
+  gallery.scrollBy({
+    left: direction * 220,
+    behavior: "smooth"
+  });
+}
+
+function openFullscreen(src){
+  const container = document.getElementById("fullscreenImgContainer");
+  const img = document.getElementById("fullscreenImg");
+
+  img.src = src;
+  container.style.display = "flex";
+}
+
+function closeFullscreen(){
+  document.getElementById("fullscreenImgContainer").style.display = "none";
+}
+
+function filterActress(){
+
+  const selected = actressSelect.value;
+
+  document.querySelectorAll(".actress-section").forEach(section=>{
+    section.style.display =
+      (selected === "all" || section.dataset.actressId === selected)
+      ? "block"
+      : "none";
+  });
+
+}
+
+function goToImage(){
+
+  const input = document.getElementById("imageNumberInput");
+  const num = parseInt(input.value);
+
+  if(isNaN(num) || num < 1){
+    alert("Enter a valid number");
+    return;
+  }
+
+  let galleryCards;
+  const selectedActress = actressSelect.value;
+
+  if(selectedActress && selectedActress !== "all"){
+
+    const section = document.querySelector(
+      `.actress-section[data-actress-id="${selectedActress}"]`
+    );
+
+    if(!section){
+      alert("Actress gallery not found");
+      return;
+    }
+
+    galleryCards = section.querySelectorAll(".actress-card");
+
+  }else{
+    galleryCards = document.querySelectorAll(".actress-card");
+  }
+
+  const target = Array.from(galleryCards).find(
+    c => parseInt(c.dataset.imageNumber) === num
+  );
+
+  if(target){
+    target.scrollIntoView({
+      behavior:"smooth",
+      inline:"center"
+    });
+
+    openFullscreen(target.querySelector("img").src);
+
+  }else{
+    alert("Image number not found.");
+  }
+
+}
+
+function initLazyLoading(){
+
+  const images = document.querySelectorAll("img[data-src]");
+
+  const observer = new IntersectionObserver((entries,obs)=>{
+
+    entries.forEach(entry=>{
+
+      if(entry.isIntersecting){
+
+        const img = entry.target;
+        img.src = img.dataset.src;
+        img.removeAttribute("data-src");
+
+        obs.unobserve(img);
+
+      }
+
+    });
+
+  },{
+    rootMargin:"100px"
+  });
+
+  images.forEach(img=>observer.observe(img));
+}
+</script>
+</body>
+</html>

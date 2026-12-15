@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Live TV - Player</title>
+
+  <!-- Plyr CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plyr@3.7.4/dist/plyr.css"/>
+  <link rel="stylesheet" href="css/theme.css">
+<style>
+
+:root{
+  /* Plyr theme variables */
+  --plyr-color-main: var(--button-bg); /* all bars and highlights */
+  --plyr-control-icon-color: #fff;
+  --plyr-control-background: rgba(0,0,0,0.5);
+  --plyr-progress-buffered: #555;
+  --plyr-progress-hover: #e50914;
+/* Plyr custom variables */
+  --plyr-color-main: var(--button-bg); /* Progress, volume, and buttons */
+  --plyr-control-icon-color: #fff;
+}
+/* === Base Styles === */
+body {
+  font-family: Arial, sans-serif;
+  background: var(--bg-color);
+  color: var(--text-color);
+  margin: 0;
+  padding: 0;
+}
+
+/* === Header === */
+header {
+  background: rgba(0, 0, 0, 0.7);
+  padding: 10px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: fixed;
+  top: 0;
+  width: 100%;
+  z-index: 1000;
+}
+
+header h1 {
+  color: var(--button-bg);
+  margin: 0;
+  font-size: 20px;
+}
+
+
+
+/* === Video Container === */
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  padding-top: 60px;
+  box-sizing: border-box;
+}
+
+/* Player container */
+#video {
+  width: 100%;
+  max-width: 900px;
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+
+/* Customize progress & volume bars */
+
+/* Volume slider width */
+.plyr__volume--display {
+  width: 40px !important;         /* prevent it from stretching */
+}
+.plyr__progress--buffer,
+.plyr__progress--played,
+.plyr__volume--display ,
+.plyr__volume--display{
+  background-color: var(--main-color);
+
+
+}
+/* Full width progress bar */
+.plyr__controls .plyr__progress {
+  flex: 1 1 auto;                 /* grow to fill available space */
+  margin-right: 10px;
+}
+/* Controls hover */
+.plyr__control:hover {
+  background-color: var(--main-color) !important;
+}
+
+@media (max-width: 600px) {
+  .plyr__controls {
+    flex-wrap: wrap;               /* stack controls on small screens */
+  }
+  .plyr__volume--display {
+    width: 60px !important;        /* smaller volume on mobile */
+    margin-left: 0;
+  }
+  .plyr__controls button[data-plyr="settings"] {
+    display: none;
+}
+
+/* Show settings button only in fullscreen */
+.plyr--fullscreen .plyr__controls button[data-plyr="settings"] {
+    display: inline-flex;
+}
+}
+/* Always show controls */
+.plyr--video .plyr__controls {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transition: none !important;
+}
+
+/* === Back Button === */
+.back-button { background-color: var(--button-bg); color: var(--button-text); border:none; padding:12px 24px; font-size:16px; font-weight:bold; border-radius:6px; cursor:pointer; margin-bottom:20px; transition:0.3s; }
+.back-button:hover { background-color:var(--button-bg-hover); transform:scale(1.03); }
+.locked-message { color: var(--main-color); font-size:2rem; margin-top:100px; font-weight:bold; text-align:center; }
+</style>
+<script src="js/loader.js"></script>
+</head>
+<body>
+
+<header>
+  <h1>Live TV</h1>
+ <button class="back-button" onclick="history.back()">Back</button>
+</header>
+
+<div class="container">
+  <video id="video" controls>
+    <source id="videoSource" type="application/x-mpegURL" />
+    Your browser does not support HTML5 video.
+  </video>
+</div>
+
+<!-- Plyr JS -->
+<script src="https://cdn.jsdelivr.net/npm/plyr@3.7.4/dist/plyr.polyfilled.js"></script>
+<script>
+const urlParams = new URLSearchParams(window.location.search);
+const videoUrl = urlParams.get("url");
+const video = document.getElementById("video");
+const source = document.getElementById("videoSource");
+
+if (videoUrl) {
+  source.src = videoUrl;
+  video.load();
+
+  const player = new Plyr(video, {
+    controls: ['play','progress','current-time','duration','mute','volume','settings','fullscreen'],
+    settings: ['quality','speed','loop'],
+    quality: { default: 720, options: [1080,720,480,360] },
+    keyboard: { global: true },
+    hideControls: false
+});
+
+  // Force progress/volume bar color dynamically (if theme changes)
+  const mainColor = getComputedStyle(document.documentElement).getPropertyValue('--button-bg');
+  document.documentElement.style.setProperty('--plyr-progress-color', mainColor);
+} else {
+  alert("No video URL provided.");
+}
+</script>
+
+<script src="js/theme.js"></script>
+
+</body>
+</html>

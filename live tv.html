@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live TV - Categories</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <script src="js/loader.js"></script>
+<style>
+
+body { font-family: Arial,sans-serif; background-color: var(--bg-color); color: var(--text-color); margin:0; padding:10px; }
+h1 { color: var(--main-color); margin-bottom:20px; }
+.category { cursor:pointer; padding:12px 16px; background:var(--card-bg); border-bottom:1px solid #333; margin-bottom:6px; border-radius:6px; transition:0.3s; }
+.category:hover { background-color: var(--card-hover); }
+.back-button { background-color: var(--button-bg); color: var(--button-text); border:none; padding:12px 24px; font-size:16px; font-weight:bold; border-radius:6px; cursor:pointer; margin-bottom:20px; transition:0.3s; }
+.back-button:hover { background-color:var(--button-bg-hover); transform:scale(1.03); }
+.locked-message { color: var(--main-color); font-size:2rem; margin-top:100px; font-weight:bold; text-align:center; }
+</style>
+</head>
+<body>
+
+<div id="content-wrapper">
+  <h1>Live TV - Categories</h1>
+  <button class="back-button" onclick="history.back()">Back</button>
+<input type="text" id="searchInput" placeholder="Search categories..." style="width:100%;padding:10px;margin-bottom:20px;border-radius:6px;border:none;font-size:16px;">
+<div id="categories"></div>
+</div>
+
+<script src="data/LiveTVData.js"></script>
+<script>
+const javUnlocked = localStorage.getItem("javUnlocked") === "true";
+const catDiv = document.getElementById("categories");
+const searchInput = document.getElementById("searchInput");
+
+// Create array of visible categories
+let visibleCategories = [];
+for (const cat in categories) {
+  if (!javUnlocked && (cat.toUpperCase() === "JAV" || cat.toUpperCase() === "XXX")) continue;
+
+  const filteredChannels = categories[cat].filter(ch => {
+    if (!javUnlocked && ch.type && ch.type.toLowerCase() === "jav") return false;
+    return true;
+  });
+  if (filteredChannels.length === 0) continue;
+
+  visibleCategories.push({ name: cat, channels: filteredChannels });
+}
+
+// Function to render categories
+function renderCategories(filterText = "") {
+  catDiv.innerHTML = "";
+  visibleCategories.forEach(catObj => {
+    if (!catObj.name.toLowerCase().includes(filterText.toLowerCase())) return;
+
+    const div = document.createElement("div");
+    div.className = "category";
+    div.textContent = catObj.name;
+    div.onclick = () => {
+      localStorage.setItem("channelsData", JSON.stringify({ [catObj.name]: catObj.channels }));
+      window.location.href = `category.html?cat=${encodeURIComponent(catObj.name)}`;
+    };
+    catDiv.appendChild(div);
+  });
+}
+
+// Initial render
+renderCategories();
+
+// Filter on search input
+searchInput.addEventListener("input", () => {
+  renderCategories(searchInput.value);
+});
+</script>
+<script src="js/theme.js"></script>
+</body>
+</html>

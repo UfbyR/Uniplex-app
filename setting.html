@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings</title>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/drawer.css">
+<link rel="stylesheet" href="css/nav.css">
+<link rel="stylesheet" href="css/18res.css">
+<script src="js/loader.js"></script>
+
+<style>
+  *{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:system-ui;
+}
+
+body{
+  background:var(--bg-color);
+  color:var(--text-color);
+}
+
+/* ================= HEADER ================= */
+.header{
+  padding:16px;
+  font-size:20px;
+  font-weight:600;
+}
+
+/* ================= NEW NAV BAR ================= */
+.topnav{
+  position:sticky;
+  top:0;
+  width: 97%;
+  
+  z-index:1000;
+  display:flex;
+  justify-content:space-between;
+  align-items:left;
+  padding:10px -13px;
+  margin:0 10px;
+  margin-bottom:10px;
+
+  background:rgba(20,20,28,0.7);
+  backdrop-filter:blur(12px);
+  border:1px solid var(--card-bg);
+  border-radius:16px;
+  gap: -12px;
+}
+
+/* LEFT BRAND */
+.smalli {
+  width: 76%;
+  
+  
+}
+
+/* RIGHT NAV ITEMS */
+.navlinks{
+  display:flex;
+  gap:-10px;
+}
+
+
+
+/* ================= SEGMENT NAV ================= */
+.segment{
+  display:flex;
+  overflow-x:auto;
+  gap:10px;
+  padding:10px 12px;
+  border-bottom:1px solid var(--card-bg);
+}
+
+.segment button{
+  flex-shrink:0;
+  padding:8px 14px;
+  border-radius:20px;
+  border:1px solid var(--card-bg);
+  background:transparent;
+  color:var(--text-color);
+  cursor:pointer;
+  transition:0.2s;
+  font-size:13px;
+}
+
+.segment button.active{
+  background:var(--main-color);
+  color:#fff;
+  border-color:var(--main-color);
+}
+
+/* ================= CONTENT ================= */
+.container{
+  padding:14px;
+}
+
+.section{
+  display:none;
+  animation:fade .2s ease;
+}
+
+.section.active{
+  display:block;
+}
+
+@keyframes fade{
+  from{opacity:0;transform:translateY(6px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* ================= CARD ================= */
+.card{
+  background:var(--card-bg);
+  border:1px solid var(--card-bg);
+  border-radius:16px;
+  padding:14px;
+  margin-bottom:10px;
+}
+
+.row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap: 10px;
+}
+.data-transfer {
+  background: var(--card-bg);
+  color: var(--text-color);
+  padding: 20px;
+  border-radius: 16px;
+  max-width: 380px;
+  margin: 20px auto;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+.data-transfer h2 {
+  margin-bottom: 16px;
+  font-size: 20px;
+  font-weight: 600;
+  text-align: top;
+}
+
+.data-transfer div {
+  margin-bottom: 16px;
+}
+
+
+
+
+
+.data-transfer button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--button-bg);
+  color: var(--button-text);
+  margin-right: 10px;
+  transition: background 0.3s ease, transform 0.2s ease;
+}
+
+.data-transfer button:hover {
+  background: var(--button-bg-hover);
+  transform: translateY(-2px);
+}
+
+.data-transfer button:active {
+  transform: translateY(0);
+}
+/* ================= SWITCH ================= */
+
+
+/* ================= BUTTON ================= */
+.btn{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border:none;
+  border-radius:12px;
+  background:var(--button-bg);
+  color:var(--button-text);
+}
+
+.btn:hover{
+  background:var(--button-bg-hover);
+}
+</style>
+</head>
+
+<body>
+
+<!-- ================= NEW GLOBAL NAV ================= -->
+<div class="topnav">
+    <div class="menu-btn" onclick="toggleDrawer()">☰</div>
+<nav class="navlinks">
+
+  <button class="nav-btn" data-type="home">
+    <img src="images/icons/Home.svg" alt="Home">
+    <span>Home</span>
+  </button>
+
+  <button class="nav-btn" data-type="movies">
+    <img src="images/icons/Movies.svg" alt="Movies">
+    <span>Movies</span>
+  </button>
+
+  <button class="nav-btn" data-type="series">
+    <img src="images/icons/Series.svg" alt="Series">
+    <span>Series</span>
+  </button>
+
+  <button class="nav-btn" data-type="search">
+    <img src="images/icons/Search.svg" alt="Search">
+    <span>Search</span>
+  </button>
+  
+<button class="nav-btn js-jav" data-type="jav">
+  <img src="images/icons/Dark-Jav.png" alt="JAV">
+  <span>JAV</span>
+</button>
+
+<button class="nav-btn js-jav" data-type="aav">
+  <img src="images/icons/Dark-Aav.png" alt="AAV">
+  <span>AAV</span>
+</button>
+  
+</nav>
+</div>
+<div class="overlay" id="overlay" onclick="toggleDrawer()"></div>
+<!-- ================= HEADER ================= -->
+<div id="drawer" class="drawer">
+  <div class="drawer-header">
+<div class="drawer-profile">
+  <a href="profile.html">
+  <img id="drawerAvatar" class="drawer-avatar" src="">
+  </a>
+  <div class="drawer-info">
+    <div id="drawerName" class="drawer-name">Guest</div>
+    
+    <div class="drawer-status">
+      <span id="drawerDot" class="dot"></span>
+      <span id="drawerStatusText"></span>
+    </div>
+  </div>
+
+</div>
+  </div>
+
+<ul class="drawer-menu">
+  <li data-type="history" class="menu-item">
+    <img src="images/icons/History.svg" alt="History">
+    <span>History</span>
+  </li>
+  <li data-type="live-tv" class="menu-item">
+    <img src="images/icons/Tv.svg" alt="Live TV">
+    <span>Live Tv</span>
+  </li>
+
+  <li data-type="favorite" class="menu-item">
+    <img src="images/icons/Favorite.svg" alt="Favorite">
+    <span>Favorite</span>
+  </li>
+
+  <li data-type="actress" class="menu-item js-jav">
+    <img src="images/icons/Actress.svg" alt="Actress">
+    <span>Actresses</span>
+  </li>
+  <li data-type="networkvideos" class="menu-item js-jav">
+    <img src="images/icons/NetworkVideos.svg" alt="NetworkVideos">
+    <span>NetworkVideos</span>
+  </li>
+  <li data-type="setting" class="menu-item">
+    <img src="images/icons/Settings.svg" alt="Setting">
+    <span>Setting</span>
+  </li>
+  <li data-type="random-pick" class="menu-item">
+    <img src="images/icons/Random.svg" alt="Random Pick">
+    <span>Random Pick</span>
+  </li>
+
+  <li data-type="music" class="menu-item">
+    <img src="images/icons/Music.svg" alt="Music">
+    <span>Music</span>
+  </li>
+  <li data-type="more" class="menu-item">
+    <img src="images/icons/More.svg" alt="More">
+    <span>More</span>
+  </li>
+
+</ul>
+</div>
+<div class="header logo">Settings</div>
+ 
+<!-- ================= SEGMENT NAV (unchanged) ================= -->
+<div class="segment">
+  <button class="tab active" data-tab="general">General</button>
+  <button class="tab" data-tab="theme">Theme</button>
+  <button class="tab" data-tab="data">Data</button>
+  <button class="tab" data-tab="security">Security</button>
+</div>
+
+<!-- ================= CONTENT ================= -->
+<div class="container">
+
+  <div id="general" class="section active">
+    <div class="card row">
+      <span>Clear Storage</span>
+      <label class="switch">
+        <input type="checkbox" onclick="clearAllStorage()">
+        <span class="slider"></span>
+      </label>
+    </div>
+  </div>
+
+<div id="theme" class="section">
+  <div class="card column">
+    <span>Theme Color</span>
+    <div id="theme-grid" class="theme-grid"></div>
+  </div>
+</div>
+
+  <div id="data" class="section">
+<div class="data-transfer">
+  <h2>Data Transfer</h2>
+
+<div class="checkbox-container">
+
+  <label class="check-label">
+    <input type="checkbox" id="selectAll">
+    <span class="checkmark"></span>
+    All
+  </label>
+
+  <label class="check-label">
+    <input type="checkbox" class="data-item" value="userProfile">
+    <span class="checkmark"></span>
+    Profile
+  </label>
+
+  <label class="check-label">
+    <input type="checkbox" class="data-item" value="viewedHistory">
+    <span class="checkmark"></span>
+    History
+  </label>
+
+  <label class="check-label">
+    <input type="checkbox" class="data-item" value="favorites">
+    <span class="checkmark"></span>
+    Favorites
+  </label>
+
+  <label class="check-label">
+    <input type="checkbox" class="data-item" value="shortcuts">
+    <span class="checkmark"></span>
+    Shortcuts
+  </label>
+
+  <label class="check-label">
+    <input type="checkbox" class="data-item" value="AOSPages">
+    <span class="checkmark"></span>
+    AOS Pages
+  </label>
+
+</div>
+<div class="spacer"></div>
+<button id="exportDataBtn" class="netflix-btn">Export Selected</button>
+<button id="copyDataBtn" class="netflix-btn">Copy JSON</button>
+<div class="spacer"></div>
+<input type="file" id="importFile" accept=".json" style="display:none">  
+
+<button id="importDataBtn" class="netflix-btn">Import Selected</button>
+</div>
+  </div>
+
+  <div id="security" class="section">
+    <div class="card row spacer">
+
+           <label class="switch">
+    <input type="checkbox" id="toggleUnlock">
+    <span class="slider round"></span>
+    <span class="label-text"></span>
+  </label>
+<div class="smalli">
+  <div id="passwordBar" style="display:none;">
+    <input type="password" id="unlockPassword" placeholder="Enter Password" class="password-input">
+    <button onclick="unlockJAV()" class="unlock-btn">Unlock</button>
+
+  </div>
+    </div>
+  </div>
+</div>
+</div>
+<script src="js/18res.js"></script>
+<script>
+
+/* ================= TAB SYSTEM ================= */
+const tabs=document.querySelectorAll(".tab");
+const sections=document.querySelectorAll(".section");
+
+tabs.forEach(t=>{
+  t.onclick=()=>{
+    tabs.forEach(x=>x.classList.remove("active"));
+    sections.forEach(s=>s.classList.remove("active"));
+
+    t.classList.add("active");
+    document.getElementById(t.dataset.tab).classList.add("active");
+  };
+});
+
+
+</script>
+  <script>
+    const AOS_KEYS = [
+  "movies",
+  "shortcuts",
+  "bottomNavItems",
+  "userWallpaper"
+  
+];
+    // Elements
+const exportBtn = document.getElementById("exportDataBtn");
+const importBtn = document.getElementById("importDataBtn");
+const importFileInput = document.getElementById("importFile");
+const selectAllCheckbox = document.getElementById("selectAll");
+const dataItems = document.querySelectorAll(".data-item");
+
+// =========================
+// SELECT/DESELECT ALL
+// =========================
+selectAllCheckbox.addEventListener("change", () => {
+  const checked = selectAllCheckbox.checked;
+  dataItems.forEach(item => item.checked = checked);
+});
+
+// Optional: Uncheck "All" if any individual is unchecked
+dataItems.forEach(item => {
+  item.addEventListener("change", () => {
+    if (!item.checked) selectAllCheckbox.checked = false;
+    else if ([...dataItems].every(i => i.checked)) selectAllCheckbox.checked = true;
+  });
+});
+function safeParse(data) {
+  try {
+    return JSON.parse(data);
+  } catch {
+    return data;
+  }
+}
+// =========================
+// EXPORT AS FILE
+// =========================
+exportBtn.addEventListener("click", () => {
+  const selected = Array.from(dataItems)
+    .filter(c => c.checked)
+    .map(c => c.value);
+
+  if (!selected.length) return alert("Select at least one item to export.");
+
+  const exportData = {};
+
+  selected.forEach(key => {
+
+    // ✅ AOS GROUP
+    if (key === "AOSPages") {
+      exportData.AOSPages = {};
+
+      AOS_KEYS.forEach(aosKey => {
+        const data = localStorage.getItem(aosKey);
+
+        // 🔥 FIX: handle wallpaper separately
+        if (aosKey === "userWallpaper") {
+          exportData.AOSPages[aosKey] = data;
+        } else {
+          exportData.AOSPages[aosKey] = data ? safeParse(data) : null;
+        }
+      });
+
+    }
+
+    // ✅ NORMAL KEYS
+    else {
+      const data = localStorage.getItem(key);
+      exportData[key] = data ? safeParse(data) : null;
+    }
+
+  });
+
+  // 🔥 DEBUG (important)
+  console.log("EXPORT DATA:", exportData);
+
+  const blob = new Blob(
+    [JSON.stringify(exportData, null, 2)],
+    { type: "application/json" }
+  );
+
+  const url = URL.createObjectURL(blob);
+
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "site-data.json";
+
+  document.body.appendChild(a); // 🔥 REQUIRED FOR SOME DEVICES
+  a.click();
+  document.body.removeChild(a);
+
+  URL.revokeObjectURL(url);
+});
+
+// =========================
+// IMPORT FROM FILE
+// =========================
+importBtn.addEventListener("click", () => {
+  const selected = Array.from(dataItems)
+    .filter(c => c.checked)
+    .map(c => c.value);
+
+  if (!selected.length) return alert("Select at least one item to import.");
+
+  importFileInput.click();
+
+  importFileInput.onchange = () => {
+    const file = importFileInput.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = e => {
+      let importedData;
+
+      try {
+        importedData = JSON.parse(e.target.result);
+      } catch {
+        return alert("Invalid JSON file.");
+      }
+
+      selected.forEach(key => {
+
+        // 🔥 HANDLE AOS GROUP
+        if (key === "AOSPages" && importedData.AOSPages) {
+          AOS_KEYS.forEach(aosKey => {
+            if (importedData.AOSPages[aosKey] !== undefined) {
+              const value = importedData.AOSPages[aosKey];
+
+if (aosKey === "userWallpaper") {
+  localStorage.setItem(aosKey, value); // store raw string
+} else {
+  localStorage.setItem(
+    aosKey,
+    typeof value === "string" ? value : JSON.stringify(value)
+  );
+}
+            }
+          });
+
+        } else if (importedData[key] !== undefined) {
+          localStorage.setItem(
+            key,
+            JSON.stringify(importedData[key])
+          );
+        }
+
+      });
+
+      alert("Selected data imported successfully!");
+      location.reload();
+    };
+
+    reader.readAsText(file);
+  };
+});
+
+
+  </script>
+  <script>
+    const copyBtn = document.getElementById("copyDataBtn");
+
+copyBtn.addEventListener("click", async () => {
+  const selected = Array.from(dataItems)
+    .filter(c => c.checked)
+    .map(c => c.value);
+
+  if (!selected.length) {
+    return alert("Select at least one item to copy.");
+  }
+
+  const exportData = {};
+
+  selected.forEach(key => {
+
+    if (key === "AOSPages") {
+      exportData.AOSPages = {};
+
+      AOS_KEYS.forEach(aosKey => {
+        const data = localStorage.getItem(aosKey);
+
+        if (aosKey === "userWallpaper") {
+          exportData.AOSPages[aosKey] = data;
+        } else {
+          exportData.AOSPages[aosKey] = data ? safeParse(data) : null;
+        }
+      });
+
+    } else {
+      const data = localStorage.getItem(key);
+      exportData[key] = data ? safeParse(data) : null;
+    }
+
+  });
+
+  const jsonString = JSON.stringify(exportData, null, 2);
+
+  try {
+    await navigator.clipboard.writeText(jsonString);
+    alert("Copied to clipboard ✅");
+  } catch (err) {
+    console.error(err);
+    alert("Copy failed ❌");
+  }
+});
+  </script>
+<script src="js/navigation.js"></script>
+<script src="js/theme.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+  updateAdultNavVisibility();
+});
+</script>
+</body>
+</html>

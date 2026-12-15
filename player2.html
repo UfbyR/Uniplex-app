@@ -1,0 +1,510 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UNIPLEX Player</title>
+
+<link rel="stylesheet"
+href="https://cdn.plyr.io/3.7.8/plyr.css">
+
+<style>
+:root {
+    --bg: #101014;
+    --surface: #1b1b23;
+    --text: #fff;
+    --muted: #aaa;
+    --accent: #e83e70;
+    --border: #30303b;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+}
+
+header {
+    height: 58px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 0 15px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+#back {
+    color: white;
+    background: transparent;
+    border: 0;
+    font-size: 27px;
+}
+
+#title {
+    font-size: 15px;
+    font-weight: bold;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+main {
+    max-width: 1200px;
+    margin: auto;
+    padding: 14px;
+}
+
+.player-container {
+    background: black;
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+}
+
+video {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    display: block;
+    background: black;
+}
+
+.plyr {
+    --plyr-color-main: var(--accent);
+    --plyr-video-background: #000;
+    --plyr-menu-background: #22222b;
+    --plyr-menu-color: white;
+}
+
+#status {
+    margin-top: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 13px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.info {
+    margin-top: 14px;
+    padding: 15px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.info h3 {
+    margin: 0 0 7px;
+    font-size: 15px;
+}
+
+.info p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+#thumbnailStatus {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+@media (orientation: landscape) and (max-height: 600px) {
+    header {
+        height: 43px;
+    }
+
+    main {
+        padding: 5px;
+        max-width: 100%;
+    }
+
+    video {
+        max-height: calc(100vh - 50px);
+        aspect-ratio: auto;
+    }
+
+    #status,
+    .info {
+        display: none;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <button id="back" aria-label="Back">‹</button>
+    <div id="title">UNIPLEX Player</div>
+</header>
+
+<main>
+
+    <div class="player-container">
+        <video id="video" controls playsinline preload="metadata"></video>
+    </div>
+
+    <div id="status">Preparing player...</div>
+
+    <div class="info">
+        <h3 id="infoTitle">Now Playing</h3>
+        <p id="fileName"></p>
+        <div id="thumbnailStatus">Preparing thumbnail...</div>
+    </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+<script src="https://cdn.plyr.io/3.7.8/plyr.polyfilled.js"></script>
+
+<script>
+"use strict";
+
+/* PARAMETERS */
+
+const params = new URLSearchParams(location.search);
+
+const videoURL = params.get("video");
+const title = params.get("title") || "Network Video";
+const suppliedPoster = params.get("poster") || "";
+
+const video = document.getElementById("video");
+const status = document.getElementById("status");
+const thumbnailStatus = document.getElementById("thumbnailStatus");
+
+
+/* BACK */
+
+document.getElementById("back").onclick = function() {
+
+    if (history.length > 1) {
+        history.back();
+    } else {
+        location.href = "NetworkVideos.html";
+    }
+
+};
+
+
+/* TITLE */
+
+document.getElementById("title").textContent = title;
+document.getElementById("infoTitle").textContent = title;
+document.getElementById("fileName").textContent = videoURL || "";
+
+
+/* STATUS */
+
+function setStatus(message) {
+    status.textContent = message;
+}
+
+
+/* PLAYER */
+
+const player = new Plyr(video, {
+
+    controls: [
+        "play-large",
+        "play",
+        "progress",
+        "current-time",
+        "duration",
+        "mute",
+        "volume",
+        "settings",
+        "pip",
+        "fullscreen"
+    ],
+
+    settings: ["speed"],
+
+    speed: {
+        selected: 1,
+        options: [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]
+    },
+
+    autoplay: false,
+    clickToPlay: true
+
+});
+
+
+/* THUMBNAIL EXTRACTION */
+
+function generatePlayerThumbnail(url) {
+
+    return new Promise(resolve => {
+
+        const temp = document.createElement("video");
+
+        temp.muted = true;
+        temp.playsInline = true;
+        temp.preload = "metadata";
+        temp.crossOrigin = "anonymous";
+
+        let finished = false;
+
+        function cleanup(result) {
+
+            if (finished) return;
+            finished = true;
+
+            temp.pause();
+            temp.removeAttribute("src");
+            temp.load();
+
+            resolve(result || null);
+
+        }
+
+        temp.addEventListener("error", function() {
+            cleanup(null);
+        }, { once: true });
+
+        temp.addEventListener("loadedmetadata", function() {
+
+            if (!Number.isFinite(temp.duration) ||
+                temp.videoWidth === 0) {
+                cleanup(null);
+                return;
+            }
+
+            try {
+                temp.currentTime = Math.min(
+                    8,
+                    Math.max(0.5, temp.duration / 2)
+                );
+            } catch {
+                cleanup(null);
+            }
+
+        }, { once: true });
+
+        temp.addEventListener("seeked", function() {
+
+            try {
+
+                const canvas = document.createElement("canvas");
+
+                const width = 640;
+                const ratio = temp.videoWidth / temp.videoHeight;
+
+                canvas.width = width;
+                canvas.height = Math.round(width / ratio);
+
+                const context = canvas.getContext("2d");
+
+                context.drawImage(
+                    temp,
+                    0,
+                    0,
+                    canvas.width,
+                    canvas.height
+                );
+
+                cleanup(
+                    canvas.toDataURL("image/jpeg", 0.85)
+                );
+
+            } catch (error) {
+
+                console.log("Thumbnail extraction failed:", error);
+
+                cleanup(null);
+
+            }
+
+        }, { once: true });
+
+        temp.src = url;
+        temp.load();
+
+    });
+
+}
+
+
+/* POSTER SETUP */
+
+async function setupPoster() {
+
+    if (suppliedPoster) {
+
+        video.poster = suppliedPoster;
+
+        thumbnailStatus.textContent =
+            "Using library thumbnail.";
+
+        return;
+    }
+
+    thumbnailStatus.textContent =
+        "Extracting video thumbnail...";
+
+    const thumbnail = await generatePlayerThumbnail(videoURL);
+
+    if (thumbnail) {
+
+        video.poster = thumbnail;
+
+        thumbnailStatus.textContent =
+            "Video thumbnail generated.";
+
+    } else {
+
+        thumbnailStatus.textContent =
+            "Thumbnail unavailable. Browser or server restrictions may prevent extraction.";
+
+    }
+
+}
+
+
+/* FORMAT */
+
+function isHLS(url) {
+    return /\.m3u8(?:$|\?)/i.test(url);
+}
+
+
+/* DIRECT VIDEO */
+
+function loadDirectVideo(url) {
+
+    setStatus("Loading video...");
+
+    video.src = url;
+    video.load();
+
+}
+
+
+/* HLS */
+
+function loadHLS(url) {
+
+    if (video.canPlayType("application/vnd.apple.mpegurl")) {
+
+        video.src = url;
+        setStatus("Loading HLS stream...");
+        return;
+
+    }
+
+    if (window.Hls && Hls.isSupported()) {
+
+        const hls = new Hls({
+
+            enableWorker: true,
+
+            xhrSetup: function(xhr) {
+                xhr.withCredentials = true;
+            },
+
+            fetchSetup: function(context, initParams) {
+
+                initParams.credentials = "include";
+
+                return new Request(context.url, initParams);
+
+            }
+
+        });
+
+        window.hlsInstance = hls;
+
+        hls.loadSource(url);
+        hls.attachMedia(video);
+
+        hls.on(Hls.Events.MANIFEST_PARSED, function() {
+            setStatus("HLS stream ready.");
+        });
+
+        hls.on(Hls.Events.ERROR, function(event, data) {
+
+            if (data.fatal) {
+                setStatus("HLS error: " + data.details);
+            }
+
+        });
+
+        setStatus("Loading HLS stream...");
+        return;
+
+    }
+
+    setStatus("HLS is not supported by this browser.");
+
+}
+
+
+/* EVENTS */
+
+video.addEventListener("playing", function() {
+    setStatus("Playing: " + title);
+});
+
+video.addEventListener("waiting", function() {
+    setStatus("Buffering...");
+});
+
+video.addEventListener("canplay", function() {
+    setStatus("Video ready.");
+});
+
+video.addEventListener("ended", function() {
+    setStatus("Playback finished.");
+});
+
+video.addEventListener("error", function() {
+
+    const error = video.error;
+
+    if (!error) return;
+
+    const messages = {
+        1: "Playback was aborted.",
+        2: "Network error. Check server connection.",
+        3: "Video decoding failed. Codec may be unsupported.",
+        4: "Unsupported video format or source."
+    };
+
+    setStatus(messages[error.code] || "Video playback failed.");
+
+});
+
+
+/* START */
+
+if (!videoURL) {
+
+    setStatus("No video URL supplied.");
+
+} else {
+
+    setupPoster();
+
+    if (isHLS(videoURL)) {
+        loadHLS(videoURL);
+    } else {
+        loadDirectVideo(videoURL);
+    }
+
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>  
+<html lang="en">  
+<head>  
+  <meta charset="UTF-8">  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">  
+  <title>Slide Puzzle</title>  
+  <link rel="stylesheet" href="style.css"> 
+    <script src="Data.js"></script>
+  <script src="levels.js"></script> <!-- include levels system -->  
+</head>  
+<body>  
+  <h1>Slide Puzzle</h1>  
+  <div id="gameArea"></div>  
+  <button onclick="location.href='play.html'">← Back</button>  
+
+  <script>  
+  window.onload = function() {  
+    const level = JSON.parse(localStorage.getItem('currentLevel'));  
+    if (!level || level.mode !== 'slide') return alert('No slide level selected.');  
+  
+    const size = level.size || 3; // dynamic size from level  
+    const container = document.getElementById('gameArea');  
+    container.innerHTML = '';  
+    container.style.display = 'grid';  
+    container.style.gridTemplateColumns = `repeat(${size},1fr)`;  
+    container.style.gridTemplateRows = `repeat(${size},1fr)`;  
+    container.style.gap = '2px';  
+    container.style.width = '100%';  
+    container.style.height = '70vh';  
+  
+    // --- Logical board ---  
+    let board = [];  
+    for(let i=0;i<size*size;i++) board.push(i);  
+    let emptyIndex = size*size-1;  
+    let completed = false;  
+  
+    // --- Create tiles ---  
+    let tiles = [];  
+    for(let i=0;i<size*size;i++){  
+      const tile = document.createElement('div');  
+      tile.classList.add('tile');  
+      tile.style.width='100%';  
+      tile.style.height='100%';  
+      tile.style.border='1px solid #222';  
+      container.appendChild(tile);  
+      tiles.push(tile);  
+    }  
+  
+    // --- Render tiles ---  
+    function render(){  
+      for(let i=0;i<size*size;i++){  
+        const tileNum = board[i];  
+        if(tileNum===size*size-1){  
+          tiles[i].style.background='transparent';  
+          tiles[i].style.backgroundImage='';  
+        } else {  
+          const row = Math.floor(tileNum/size);  
+          const col = tileNum%size;  
+          tiles[i].style.backgroundImage=`url(${level.image})`;  
+          tiles[i].style.backgroundSize=`${size*100}% ${size*100}%`;  
+          tiles[i].style.backgroundPosition=`${(col/(size-1))*100}% ${(row/(size-1))*100}%`;  
+          tiles[i].style.backgroundRepeat='no-repeat';  
+        }  
+      }  
+    }  
+  
+    // --- Shuffle ---  
+    function shuffle(){  
+      for(let s=0;s<100;s++){  
+        const emptyRow = Math.floor(emptyIndex/size);  
+        const emptyCol = emptyIndex%size;  
+        let neighbors = [];  
+        if(emptyRow>0) neighbors.push(emptyIndex-size);  
+        if(emptyRow<size-1) neighbors.push(emptyIndex+size);  
+        if(emptyCol>0) neighbors.push(emptyIndex-1);  
+        if(emptyCol<size-1) neighbors.push(emptyIndex+1);  
+  
+        const swapIndex = neighbors[Math.floor(Math.random()*neighbors.length)];  
+        [board[emptyIndex], board[swapIndex]] = [board[swapIndex], board[emptyIndex]];  
+        emptyIndex = swapIndex;  
+      }  
+      render();  
+    }  
+    shuffle();  
+  
+    // --- Click tiles ---  
+    tiles.forEach((tile,index)=>{  
+      tile.addEventListener('click',()=>{  
+        if(completed) return;  
+  
+        const row = Math.floor(index/size);  
+        const col = index%size;  
+        const emptyRow = Math.floor(emptyIndex/size);  
+        const emptyCol = emptyIndex%size;  
+  
+        if((row===emptyRow && Math.abs(col-emptyCol)===1) ||  
+           (col===emptyCol && Math.abs(row-emptyRow)===1)){  
+          [board[index], board[emptyIndex]] = [board[emptyIndex], board[index]];  
+          emptyIndex = index;  
+          render();  
+          checkWin();  
+        }  
+      });  
+    });  
+  
+    // --- Check win ---  
+    function checkWin(){  
+      for(let i=0;i<board.length;i++){  
+        if(board[i]!==i) return;  
+      }  
+      completed = true;  
+  
+      // 🔑 Unlock next level  
+      completeLevel(level.id);  
+  
+      alert('🎉 Slide Puzzle Completed!');  
+      location.href='play.html';  
+    }  
+  };  
+  </script>  
+</body>  
+</html>

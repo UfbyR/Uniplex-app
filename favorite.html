@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Favorites</title>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/nav.css">
+<link rel="stylesheet" href="css/drawer.css">
+<link rel="stylesheet" href="css/render.css">
+<script src="js/18res.js"></script>
+<script src="js/loader.js"></script>
+
+<style>
+
+
+/* THEMES */
+
+
+/* GENERAL */
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: var(--bg-color);
+  color: var(--text-color);
+}
+
+/* HEADER */
+main {
+  padding-top: 70px;
+  padding-bottom: 80px;
+}
+
+/* GRID */
+#favList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+  padding: 15px;
+}
+/* CARD */
+
+/* EMPTY */
+#emptyMsg {
+  text-align: center;
+  padding: 40px;
+  opacity: 0.7;
+}
+
+/* REMOVE BTN */
+.remove-btn {
+  background: var(--button-bg);
+  border: none;
+  color: var(--button-text);
+  width: 100%;
+  padding: 6px;
+  cursor: pointer;
+}
+
+.remove-btn:hover {
+  background: var(--button-bg-hover);
+}
+a {
+  text-decoration: none;
+  color: var(--text-color);
+}
+.card {
+  flex-direction: column;
+}
+/* GRID */
+@media (max-width: 600px) {
+  .logo {
+    font-size: 26px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  }
+
+  .preview-video,
+  .poster {
+    height: 200px;
+  }
+}
+</style>
+
+<script src="js/render.js"></script>
+</head>
+
+<body>
+<div id="drawer" class="drawer">
+  <div class="drawer-header">
+<div class="drawer-profile">
+  <a href="profile.html">
+  <img id="drawerAvatar" class="drawer-avatar" src="">
+  </a>
+  <div class="drawer-info">
+    <div id="drawerName" class="drawer-name">Guest</div>
+    
+    <div class="drawer-status">
+      <span id="drawerDot" class="dot"></span>
+      <span id="drawerStatusText"></span>
+    </div>
+  </div>
+
+</div>
+  </div>
+
+<ul class="drawer-menu">
+  <li data-type="history" class="menu-item">
+    <img src="images/icons/History.svg" alt="History">
+    <span>History</span>
+  </li>
+  <li data-type="live-tv" class="menu-item">
+    <img src="images/icons/Tv.svg" alt="Live TV">
+    <span>Live Tv</span>
+  </li>
+
+  <li data-type="favorite" class="menu-item">
+    <img src="images/icons/Favorite.svg" alt="Favorite">
+    <span>Favorite</span>
+  </li>
+
+  <li data-type="actress" class="menu-item js-jav">
+    <img src="images/icons/Actress.svg" alt="Actress">
+    <span>Actresses</span>
+  </li>
+  <li data-type="networkvideos" class="menu-item js-jav">
+    <img src="images/icons/NetworkVideos.svg" alt="NetworkVideos">
+    <span>NetworkVideos</span>
+  </li>
+  <li data-type="setting" class="menu-item">
+    <img src="images/icons/Settings.svg" alt="Setting">
+    <span>Setting</span>
+  </li>
+  <li data-type="random-pick" class="menu-item">
+    <img src="images/icons/Random.svg" alt="Random Pick">
+    <span>Random Pick</span>
+  </li>
+
+  <li data-type="music" class="menu-item">
+    <img src="images/icons/Music.svg" alt="Music">
+    <span>Music</span>
+  </li>
+  <li data-type="more" class="menu-item">
+    <img src="images/icons/More.svg" alt="More">
+    <span>More</span>
+  </li>
+
+</ul>
+</div>
+<div class="overlay" id="overlay" onclick="toggleDrawer()"></div>
+<header class="topbar">
+  <div class="menu-btn" onclick="toggleDrawer()">☰</div>
+  <div class="logo">Favorite</div>
+</header>
+
+<main>
+<div id="favList"></div>
+<p id="emptyMsg" style="display:none;">No favorites yet</p>
+</main>
+<nav class="bottom-nav">
+
+  <button class="nav-btn" data-type="home">
+    <img src="images/icons/Home.svg" alt="Home">
+    <span>Home</span>
+  </button>
+
+  <button class="nav-btn" data-type="movies">
+    <img src="images/icons/Movies.svg" alt="Movies">
+    <span>Movies</span>
+  </button>
+
+  <button class="nav-btn" data-type="series">
+    <img src="images/icons/Series.svg" alt="Series">
+    <span>Series</span>
+  </button>
+
+  <button class="nav-btn" data-type="search">
+    <img src="images/icons/Search.svg" alt="Search">
+    <span>Search</span>
+  </button>
+  <div class="js-jav">
+<button class="nav-btn" data-type="jav">
+  <img src="images/icons/Dark-Jav.png" alt="JAV">
+  <span>JAV</span>
+</button>
+
+<button class="nav-btn" data-type="aav">
+  <img src="images/icons/Dark-Aav.png" alt="AAV">
+  <span>AAV</span>
+</button>
+  </div>
+</nav>
+<script src="data/Data.js"></script>
+<script src="js/adult-catalog.js"></script>
+<script src="js/theme.js"></script>
+<script>
+/* ===============================
+   🎯 STORAGE
+================================ */
+function getFavorites() {
+  return JSON.parse(localStorage.getItem("favorites") || "[]");
+}
+
+function saveFavorites(list) {
+  localStorage.setItem("favorites", JSON.stringify(list));
+}
+
+function isJavUnlocked() {
+  return localStorage.getItem("javUnlocked") === "true";
+}
+const BLOCKED_TYPES = ["jav", "aav"];
+/* ===============================
+   🔒 LOCK FILTER
+================================ */
+function filterLockedFavorites(list) {
+  if (isJavUnlocked()) return list;
+
+  return list.filter(item =>
+  !BLOCKED_TYPES.includes(item.type) && item.type !== "actress"
+);
+}
+
+/* ===============================
+   🧼 CLEAN DATA
+================================ */
+function cleanFavorites(list) {
+  return list.filter(item => item && item.id && item.type);
+}
+
+/* ===============================
+   🔗 LINK ROUTING
+================================ */
+function getLink(item) {
+  switch (item.type) {
+    case "jav":
+      return `AVs.html?id=${item.id}`;
+      case "aav":
+      return `AAs.html?id=${item.id}`;
+    case "movie":
+      return `Movie.html?id=${item.id}`;
+    case "series":
+      return `Series.html?id=${item.id}`;
+    case "actress":
+      return `Actresses.html?id=${item.id}`;
+    default:
+      return "#";
+  }
+}
+
+/* ===============================
+   ❌ REMOVE FAVORITE
+================================ */
+function removeFavorite(id, type) {
+  let list = getFavorites();
+  list = list.filter(item => !(item.id === id && item.type === type));
+  saveFavorites(list);
+  loadFavoritesPage();
+}
+
+/* ===============================
+   🚀 LOAD PAGE
+================================ */
+function loadFavoritesPage() {
+  const container = document.getElementById("favList");
+
+  let list = getFavorites();
+
+  list = cleanFavorites(list);
+  list = filterLockedFavorites(list);
+
+  list.sort((a, b) => (b.updated || 0) - (a.updated || 0));
+
+  container.innerHTML = "";
+
+  list.forEach(item => {
+    renderCard(item, {
+      mode: "favorite",
+      showInfo: true,
+      useAnchor: true,
+      showRemove: true,
+      container,
+      onRemove: (it) => removeFavorite(it.id, it.type)
+    });
+  });
+}
+
+/* ===============================
+   🎨 LOAD THEME
+================================ */
+function applyTheme() {
+  const theme = localStorage.getItem("theme") || "dark-theme";
+  document.body.classList.add(theme);
+}
+
+/* ===============================
+   🟢 INIT
+================================ */
+applyTheme();
+if (window.UniplexCatalog) window.UniplexCatalog.ready().then(loadFavoritesPage);
+else if (window.dataReady) window.dataReady.then(loadFavoritesPage);
+else loadFavoritesPage();
+</script>
+<script src="js/navigation.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+  updateAdultNavVisibility();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Actress Profile</title>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/effect.css">
+<script src="js/loader.js"></script>
+<style>
+/* ================= THEME ================= */
+
+
+/* ================= BASE ================= */
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: var(--bg-color);
+  color: var(--text-color);
+}
+a {
+  text-decoration: none;
+  color: var(--text-color);
+}
+.topbar {
+  position: fixed;
+  top: 0;
+  width: 100%;
+  height: 55px;
+  background: var(--bg-color);
+
+  display: flex;
+  align-items: center;
+  padding: 0 15px;
+  z-index: 1000;
+  border-bottom: 1px solid #222;
+  gap: 12px;
+}
+
+.logo {
+  font-size: 23px;
+  font-weight: 800;
+  color: var(--main-color);
+  font-style: italic;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  user-select: none;
+}
+main {
+  padding-top: 30px;
+  padding-bottom: 60px;
+}
+
+.back-button {
+  background: var(--bg-color);
+  border: 1px solid rgba(255,255,255,0.2);
+  
+  font-size: 13px;
+  
+  color: var(--text-color);
+  
+  border-radius: 6px;
+width: 55px;
+
+  padding: 9px 9px;
+
+  cursor: pointer;
+  
+}
+.back-button:hover {
+  background: var(--main-color);
+}
+/* ================= LAYOUT ================= */
+.container {
+  max-width: 1100px;
+  margin: auto;
+  padding: 20px;
+}
+
+/* ================= HEADER ================= */
+.fav-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.heart-icon {
+  width: 26px;
+  height: 26px;
+  fill: transparent;
+  stroke: var(--main-color);
+  stroke-width: 2;
+  transition: 0.2s ease;
+}
+
+/* filled (active favorite) */
+.fav-btn.active .heart-icon {
+  fill: var(--main-color);
+  stroke: var(--main-color);
+}
+.fav-btn {
+  outline: none;
+  -webkit-tap-highlight-color: transparent; /* mobile */
+  box-shadow: none;
+}
+
+.fav-btn:focus,
+.fav-btn:active,
+.fav-btn:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.btn,
+.download-btn {
+  background-color: var(--button-bg);
+  color: white;
+  font-weight: 600;
+  font-size: 0.95rem;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.btn:hover,
+.download-btn:hover {
+  background-color: var(--button-bg-hover);
+}
+/* ================= BANNER ================= */
+.banner {
+  width: 100%;
+  height: 250px;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-top: 15px;
+}
+
+.banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ================= PROFILE ================= */
+.profile {
+  display: flex;
+  gap: 15px;
+  margin-top: 15px;
+  align-items: center;
+}
+
+.profile img {
+  width: 90px;
+  height: 90px;
+  border-radius: 12px;
+  object-fit: cover;
+  object-position: top;
+  background: #333;
+}
+
+.profile h2 {
+  margin: 0;
+  font-size: 20px;
+}
+button {
+  background: var(--button-bg);
+  color: var(--button-text);
+  border: none;
+  padding: 10px 15px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--button-bg-hover);
+}
+
+/* ================= GALLERY ================= */
+.section-title {
+  margin: 25px 0 10px;
+  font-size: 18px;
+  color: var(--main-color);
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+/* each card wrapper */
+.gallery-card {
+  position: relative;
+  display: block;
+}
+
+/* actual card */
+.gallery-item {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--card-bg);
+  transition: transform 0.25s ease;
+}
+
+/* image */
+.gallery-img {
+  width: 100%;
+  aspect-ratio: 3 / 4.5; /* was 3/4 → now taller */
+  object-fit: cover;
+  display: block;
+}
+
+/* hover effect */
+.gallery-card:hover .gallery-item {
+  transform: scale(1.04);
+  background: 0 25px 0 var(--card-hover);
+}
+
+/* after effect per card */
+
+
+
+
+/* ================= MOVIES ================= */
+
+
+/* ================= MOVIES ================= */
+.movieRow {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+/* CARD */
+.actresses-movie {
+  background: var(--card-bg);
+  border-radius: 10px;
+  overflow: hidden;
+  transition: 0.2s;
+}
+.actresses-movie:hover {
+  transform: scale(1.05);
+  background: var(--card-hover);
+}
+/* IMAGE */
+.poster,
+.actresses-movie img {
+  width: 100%;
+  height: 130px;   /* fixed image height */
+   object-fit: cover;
+  object-position: right center; /* THIS MAKES RIGHT SIDE SHOW */
+  display: block;
+  z-index:1;
+}
+
+/* INFO BELOW IMAGE */
+.info {
+  padding: 8px;
+  z-index:3;
+  position:relative;
+}
+
+.title {
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  z-index:3;
+  
+}
+/* ================= EMPTY STATE ================= */
+.empty {
+  text-align: center;
+  margin-top: 50px;
+  opacity: 0.7;
+}
+</style>
+</head>
+
+<body>
+    <script>
+if (localStorage.getItem("javUnlocked") !== "true") {
+  document.documentElement.innerHTML = `
+    <body style="
+      margin:0;
+      height:100vh;
+      display:flex;
+      
+      
+      background:#000;
+      color:#fff;
+      font-family:Arial;
+    ">
+      <h1>Not Found</h1>
+    </body>
+  `;
+}
+</script>
+<header class="topbar">
+  <button class="back-button"onclick="history.back()">←</button>
+
+  <div class="logo">Actress Profile</div>
+</header>
+<main>
+<div class="container">
+
+  <!-- HEADER -->
+
+
+
+  <!-- CONTENT -->
+  <div id="content-wrapper">
+
+    <div class="banner">
+      <img id="bannerImage" src="" alt="">
+    </div>
+
+    <div class="profile">
+      <img id="movie-thumbnail" src="" alt="">
+      <h2 id="actressName"></h2>
+  <button id="favBtn" onclick="handleFavClick()" class="fav-btn">
+    <svg class="heart-icon" viewBox="0 0 24 24">
+    <path d="M12 21s-7-4.6-9.5-9C.5 8.2 3 5 6.5 5c2 0 3.5 1 4.5 2
+             1-1 2.5-2 4.5-2C20 5 22.5 8.2 21.5 12
+             19 16.4 12 21 12 21z"/>
+  </svg>
+  </button>
+    
+    </div>
+
+    <div class="section-title">Gallery   <button onclick="randomPick()">🎲 Random Pick</button></div>
+    
+    <div class="gallery" id="gallery"></div>
+
+    <div class="section-title">Movies</div>
+    <div class="movieRow" id="movieRow"></div>
+
+  </div>
+
+</div>
+</main>
+<script src="data/Actresses.js"></script>
+<script src="data/Data.js"></script>
+<script>
+function isJAVUnlocked() {
+  return localStorage.getItem("javUnlocked") === "true";
+}
+function normalizeFavorite(item) {
+  return {
+    ...item,
+    thumbnail: item.thumbnail || item.img || "images/default-img.png",
+    img: item.img || item.thumbnail || "images/default-img.png"
+  };
+}
+const params = new URLSearchParams(window.location.search);
+const actressId = params.get("id");
+const data = actressData?.[actressId];
+window.currentId = actressId;
+window.currentType = "actress";
+window.currentTitle = data?.name || "Untitled";
+window.currentImage = data?.thumbnail || data?.banner || "images/default-img.png";
+
+const contentWrapper = document.getElementById("content-wrapper");
+function saveToHistory(item) {
+
+  const fullData = movieData?.[item.id]; // 👈 from Data.js
+
+  let list = JSON.parse(localStorage.getItem("continueWatching") || "[]");
+
+  list = list.filter(i => i.id !== item.id);
+
+  list.unshift({
+    id: item.id,
+    type: item.type,
+    title: item.title || fullData?.title,
+    thumbnail: item.thumbnail || fullData?.thumbnail,
+    link: item.link,
+    time: item.time || 0,
+    duration: item.duration || 0,
+
+    // ✅ THIS IS THE FIX
+    genres: fullData?.genres || [],
+
+    updated: Date.now()
+  });
+
+  localStorage.setItem("continueWatching", JSON.stringify(list));
+  window.dispatchEvent(new Event("historyUpdated"));
+}
+function initActressPage() {
+
+  if (!isJAVUnlocked()) {
+    contentWrapper.innerHTML = '<div class="empty"><h2>Not found</h2></div>';
+    return;
+  }
+
+  if (!data) {
+    contentWrapper.innerHTML = '<div class="empty"><h2>Actress not found</h2></div>';
+    return;
+  }
+
+  // Banner
+  const banner = document.getElementById("bannerImage");
+  banner.src = data.banner;
+  banner.onerror = () => banner.src = "images/default-img.png";
+
+  // Name
+  document.getElementById("actressName").textContent = data.name;
+saveToHistory({
+  id: actressId,
+  type: "actress",
+  title: data.name,
+  thumbnail: data.thumbnail || data.banner,
+  link: `Actresses.html?id=${actressId}`,
+  time: 0,
+  duration: 0
+});
+  // Thumbnail
+  const thumb = document.getElementById("movie-thumbnail");
+  thumb.src = data.thumbnail;
+
+  // Gallery
+  const gallery = document.getElementById("gallery");
+  gallery.innerHTML = "";
+
+  data.gallery.forEach(img => {
+  const a = document.createElement("a");
+  a.href = `gallery.html?id=${actressId}`;
+  a.className = "gallery-card";
+
+  const box = document.createElement("div");
+  box.className = "gallery-item";
+
+  const el = document.createElement("img");
+  el.src = img;
+  el.onerror = () => el.src = "images/default-img.png";
+  el.className = "gallery-img";
+
+  box.appendChild(el);
+  a.appendChild(box);
+  gallery.appendChild(a);
+});
+
+  // Movies
+  const movieRow = document.getElementById("movieRow");
+  movieRow.innerHTML = "";
+
+  window.movieArray?.forEach(movie => {
+  if (!movie.cast) return;
+
+  const matched = movie.cast.some(c =>
+    c.name.toLowerCase() === data.name.toLowerCase()
+  );
+
+  if (!matched) return;
+
+  // 🔥 DETECT TYPE SAFELY
+  const type = (movie.type || "").toLowerCase().trim();
+
+  let link = "#";
+
+  switch (type) {
+    case "jav":
+      link = `AVs.html?id=${movie.id}`;
+      break;
+
+    case "aav":
+      link = `AAs.html?id=${movie.id}`;
+      break;
+
+    default:
+      link = `AVs.html?id=${movie.id}`; // fallback
+  }
+
+  const div = document.createElement("div");
+  div.className = "actresses-movie";
+
+  div.innerHTML = `
+    <a href="${link}">
+      <img src="${movie.thumbnail || movie.banner}" 
+      onerror="this.src='images/default-img.png'">
+
+      <div class="info">
+        <div class="title">${movie.title || movie.id}</div>
+      </div>
+    </a>
+  `;
+
+  movieRow.appendChild(div);
+});
+}
+
+// Load system
+if (window.dataReady) {
+  window.dataReady.then(initActressPage);
+} else {
+  initActressPage();
+}
+updateFavIcon({
+  id: actressId,
+  type: "actress"
+});
+</script>
+<script>
+/* ===============================
+   ❤️ FAVORITES SYSTEM (FINAL)
+================================ */
+
+function getFavorites() {
+  return JSON.parse(localStorage.getItem("favorites") || "[]");
+}
+
+function saveFavorites(list) {
+  localStorage.setItem("favorites", JSON.stringify(list));
+}
+
+function toggleFavorite(item) {
+  let list = getFavorites();
+
+  const index = list.findIndex(f => f.id === item.id && f.type === item.type);
+
+  if (index !== -1) {
+    list.splice(index, 1);
+  } else {
+    item.updated = Date.now();
+    list.push(normalizeFavorite(item)); // ✅ FIX HERE
+  }
+
+  saveFavorites(list);
+  updateFavIcon(item);
+}
+
+function handleFavClick() {
+  if (!window.currentId) return;
+
+  const item = {
+    id: window.currentId,
+    type: window.currentType,
+    title: window.currentTitle,
+    thumbnail: window.currentImage
+  };
+
+  toggleFavorite(item);
+}
+
+function updateFavIcon(item) {
+  const btn = document.getElementById("favBtn");
+  if (!btn) return;
+
+  const list = getFavorites();
+  const exists = list.some(f => f.id === item.id && f.type === item.type);
+
+  btn.classList.toggle("active", exists);
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  if (!window.currentId) return;
+
+  const list = JSON.parse(localStorage.getItem("favorites") || "[]");
+
+  const exists = list.some(
+    f => f.id === window.currentId && f.type === window.currentType
+  );
+
+  const btn = document.getElementById("favBtn");
+
+  if (btn) {
+    btn.classList.toggle("active", exists);
+  }
+});
+
+function randomPick() {
+  if (!window.movieArray || !data) return;
+
+  const filtered = movieArray.filter(movie =>
+    movie.cast?.some(c =>
+      c.name.toLowerCase() === data.name.toLowerCase()
+    )
+  );
+
+  if (filtered.length === 0) return;
+
+  const randomMovie = filtered[Math.floor(Math.random() * filtered.length)];
+
+  const type = (randomMovie.type || "").toLowerCase().trim();
+
+  let link = type === "aav"
+    ? `AAs.html?id=${randomMovie.id}`
+    : `AVs.html?id=${randomMovie.id}`;
+
+  location.href = link;
+}
+</script>
+<script src="js/theme.js"></script>
+<script src="js/18res.js"></script>
+</body>
+</html>

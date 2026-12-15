@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movies</title>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/render.css">
+<link rel="stylesheet" href="css/drawer.css">
+<link rel="stylesheet" href="css/nav.css">
+<script src="js/18res.js"></script>
+<script src="js/loader.js"></script>
+<script src="js/render.js"></script>
+<link rel="stylesheet" href="css/page.css">
+
+</head>
+
+<body>
+<div id="drawer" class="drawer">
+  <div class="drawer-header">
+<div class="drawer-profile">
+  <a href="profile.html">
+  <img id="drawerAvatar" class="drawer-avatar" src="">
+  </a>
+  <div class="drawer-info">
+    <div id="drawerName" class="drawer-name">Guest</div>
+    
+    <div class="drawer-status">
+      <span id="drawerDot" class="dot"></span>
+      <span id="drawerStatusText"></span>
+    </div>
+  </div>
+
+</div>
+  </div>
+
+<ul class="drawer-menu">
+  <li data-type="history" class="menu-item">
+    <img src="images/icons/History.svg" alt="History">
+    <span>History</span>
+  </li>
+  <li data-type="live-tv" class="menu-item">
+    <img src="images/icons/Tv.svg" alt="Live TV">
+    <span>Live Tv</span>
+  </li>
+
+  <li data-type="favorite" class="menu-item">
+    <img src="images/icons/Favorite.svg" alt="Favorite">
+    <span>Favorite</span>
+  </li>
+
+  <li data-type="actress" class="menu-item js-jav">
+    <img src="images/icons/Actress.svg" alt="Actress">
+    <span>Actresses</span>
+  </li>
+  <li data-type="networkvideos" class="menu-item js-jav">
+    <img src="images/icons/NetworkVideos.svg" alt="NetworkVideos">
+    <span>NetworkVideos</span>
+  </li>
+  <li data-type="setting" class="menu-item">
+    <img src="images/icons/Settings.svg" alt="Setting">
+    <span>Setting</span>
+  </li>
+  <li data-type="random-pick" class="menu-item">
+    <img src="images/icons/Random.svg" alt="Random Pick">
+    <span>Random Pick</span>
+  </li>
+
+  <li data-type="music" class="menu-item">
+    <img src="images/icons/Music.svg" alt="Music">
+    <span>Music</span>
+  </li>
+  <li data-type="more" class="menu-item">
+    <img src="images/icons/More.svg" alt="More">
+    <span>More</span>
+  </li>
+
+</ul>
+</div>
+
+<div class="overlay" id="overlay" onclick="toggleDrawer()"></div>
+<header class="topbar">
+  <div class="menu-btn" onclick="toggleDrawer()">☰</div>
+  <div class="logo">Movies</div>
+</header>
+
+
+<div id="grid" class="grid"></div>
+
+
+<nav class="bottom-nav">
+
+  <button class="nav-btn" data-type="home">
+    <img src="images/icons/Home.svg" alt="Home">
+    <span>Home</span>
+  </button>
+
+  <button class="nav-btn" data-type="movies">
+    <img src="images/icons/Movies.svg" alt="Movies">
+    <span>Movies</span>
+  </button>
+
+  <button class="nav-btn" data-type="series">
+    <img src="images/icons/Series.svg" alt="Series">
+    <span>Series</span>
+  </button>
+
+  <button class="nav-btn" data-type="search">
+    <img src="images/icons/Search.svg" alt="Search">
+    <span>Search</span>
+  </button>
+  <div class="js-jav">
+<button class="nav-btn" data-type="jav">
+  <img src="images/icons/Dark-Jav.png" alt="JAV">
+  <span>JAV</span>
+</button>
+
+<button class="nav-btn" data-type="aav">
+  <img src="images/icons/Dark-Aav.png" alt="AAV">
+  <span>AAV</span>
+</button>
+  </div>
+</nav>
+<script src="js/theme.js"></script>
+<script src="data/Data.js"></script>
+<script>
+/* ================= CONFIG ================= */
+const PAGE_SIZE = 24;
+
+let allMovies = [];
+let currentIndex = 0;
+
+/* ================= INIT ================= */
+function init() {
+  if (!window.movieArray || !Array.isArray(window.movieArray)) {}
+
+  // filter only movies
+  allMovies = window.movieArray.filter(item => item.type === "movie");
+
+  loadMore();
+}
+
+/* ================= CREATE CARD ================= */
+function createCard(item) {
+  return renderCard(item, {
+    mode: "grid",
+    showInfo: true,
+    showYear: true,
+    showGenres: true
+  });
+}
+
+/* ================= LOAD MORE ================= */
+function loadMore() {
+  const grid = document.getElementById("grid");
+
+  const nextItems = allMovies.slice(currentIndex, currentIndex + PAGE_SIZE);
+
+  nextItems.forEach(item => {
+    grid.appendChild(createCard(item));
+  });
+
+  currentIndex += PAGE_SIZE;
+
+  if (currentIndex >= allMovies.length) {
+    observer.disconnect();
+    
+  }
+}
+
+/* ================= INFINITE SCROLL ================= */
+const observer = new IntersectionObserver(entries => {
+  if (entries[0].isIntersecting) {
+    loadMore();
+  }
+}, {
+  rootMargin: "200px"
+});
+
+// virtual sentinel (no HTML needed)
+const sentinel = document.createElement("div");
+sentinel.id = "sentinel";
+sentinel.style.height = "1px";
+document.body.appendChild(sentinel);
+
+observer.observe(sentinel);
+
+/* ================= START ================= */
+
+
+init();
+
+</script>
+<script src="js/navigation.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+  updateAdultNavVisibility();
+});
+</script>
+</body>
+</html>

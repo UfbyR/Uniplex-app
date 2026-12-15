@@ -1,0 +1,2130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page Structure Example</title>
+   <link rel="stylesheet" href="css/theme.css">
+   <link rel="stylesheet" href="css/18res.css">
+  <style>
+/* Reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Base */
+body {
+  font-family: Arial, sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+}
+
+/* Header */
+header {
+  background-color: #333;
+  color: var(--button-text);
+  padding: 1rem;
+  text-align: center;
+}
+
+/* Full-screen wallpaper */
+#wallpaper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: url('images/Shade Domain.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  z-index: -1;
+  transition: background 0.5s ease;
+}
+
+/* Wallpaper options panel */
+#wallpaper-options {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  background-color:var(--bg-color);
+  padding: 12px 16px;
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  z-index: 1000;
+  max-width: 250px;
+  font-family: Arial, sans-serif;
+  color: #333;
+}
+
+#wallpaper-options label {
+  display: block;
+  font-weight: bold;
+  color:var(--text-color);
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+
+#wallpaper-options input[type="text"] {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--);
+  border-radius: 4px;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+#wallpaper-options button {
+  width: 100%;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 4px;
+  background-color: var(--button-bg);
+  color: var(--button-text);
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+#wallpaper-options button:hover {
+  background-color: var(--button-bg-hover);
+}
+
+/* Bottom navigation */
+#bottomNav {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  background: #222;
+}
+
+#bottomNav ul {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  list-style: none;
+  padding: 10px;
+  margin: 0;
+}
+
+#bottomNav li,
+.bottomNavMenu {
+  background: #333;
+  border-radius: 8px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: grab;
+}
+
+#bottomNav li.dragging {
+  opacity: 0.5;
+}
+
+#bottomNav a {
+  color: var(--button-text);
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.removeNav {
+  background: none;
+  border: none;
+  color: var(--button-bg);
+  cursor: pointer;
+  font-size: 14px;
+}
+
+/* Editable bottom nav panel */
+#editBottomNav {
+  position: fixed;
+  bottom: 60px;
+  right: 20px;
+  background: var(--bg-color);
+  padding: 12px 16px;
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  z-index: 1000;
+  max-width: 250px;
+  font-family: Arial, sans-serif;
+  color: #333;
+}
+
+#editBottomNav input {
+  width: 100%;
+  padding: 6px;
+  margin: 5px 0;
+  border-radius: 4px;
+  border: 1px solid var(--text-color);
+}
+
+#editBottomNav button {
+  width: 100%;
+  padding: 6px;
+  border: none;
+  border-radius: 4px;
+  background-color: var(--button-bg);
+  color: var(--button-text);
+  cursor: pointer;
+}
+
+#editBottomNav button:hover {
+  background-color: var(--button-bg-hover);
+}
+.nolam {
+  color: var(--text-color);
+}
+
+/* Popup */
+.popupOverlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0,0,0,0.3);
+  z-index: 2000;
+  justify-content: center;
+  align-items: center;
+}
+
+.popupContent {
+  background-color: var(--card-bg);
+  padding: 20px 30px;
+  border-radius: 10px;
+  max-width: 500px;
+  width: 90%;
+  text-align: center;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  color: var(--text-color);
+}
+
+.popupContent button {
+  margin-top: 15px;
+  padding: 8px 16px;
+  border: none;
+  background-color: var(--button-bg);
+  color: var(--button-text);
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.popupContent button:hover {
+  background-color: var(--button-bg-hover);
+}
+
+/* Rows */
+.row {
+  margin: 40px 0;
+  padding: 0 20px;
+}
+
+.row .container h2 {
+  margin-bottom: 16px;
+  font-size: 1.5rem;
+  color: var(--text-color);
+}
+
+.row .container {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 12px;
+  padding-bottom: 12px;
+  scroll-behavior: smooth;
+}
+
+/* Scrollbar */
+
+
+/* Cards */
+.card {
+  position: relative;
+  flex: 0 0 auto;
+  width: 160px;
+  background-color: transparent;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  cursor: pointer;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 16px var(--card-hover);
+}
+
+.card img {
+  width: 100%;
+  height: 240px;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+  object-position: right center; /* THIS MAKES RIGHT SIDE SHOW */
+}
+
+.title {
+  padding: 8px 6px;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--text-color);
+  text-align: center;
+}
+
+/* Remove button on card */
+.remove-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: var(--button-bg);
+  color: #fff;
+  border: none;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 16px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.card:hover .remove-btn {
+  opacity: 1;
+}
+/* Toggle switch container */
+.switch {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Hide native checkbox */
+.switch input {
+  display: none;
+}
+
+/* Button body */
+.switch .slider {
+  padding: 8px 18px;
+  border-radius: 999px;
+  background-color: var(--card-bg);
+  color: var(--text-color);
+  font-size: 14px;
+  font-weight: 600;
+  border: 2px solid var(--main-color);
+  transition: background-color 0.25s ease, color 0.25s ease, transform 0.15s ease;
+}
+
+/* Default label text */
+.switch .label-text::before {
+  content: "Locked";
+}
+
+/* Checked (ON) state */
+.switch input:checked + .slider {
+  background-color: var(--button-bg);
+  color: var(--button-text);
+}
+
+/* Change text when ON */
+.switch input:checked + .slider + .label-text::before {
+  content: "Unlocked";
+}
+
+/* Hover */
+.switch:hover .slider {
+  transform: scale(1.05);
+}
+
+/* Active press feedback */
+.switch:active .slider {
+  transform: scale(0.97);
+}
+
+/* Focus accessibility */
+.switch input:focus + .slider {
+  outline: 2px solid var(--main-color);
+  outline-offset: 2px;
+}
+/* Responsive */
+@media (max-width: 768px) {
+  .container {
+    flex-direction: column;
+  }
+
+  nav ul {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+}
+.password-input {
+  margin-top: 12px;
+  padding: 8px 10px;
+  width: 200px;
+  border: 1px solid var(--text-color);
+  border-radius: 4px;
+  background-color: transparent;
+  color: var(--text-color);
+  font-size: 14px;
+  transition: border-color 0.2s ease;
+}
+.nav-icon {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+
+}
+/* === UNLOCK BUTTON === */
+.unlock-btn {
+  padding: 8px 16px;
+  font-size: 16px;
+  background: var(--button-bg);
+  color: var(--button-text);
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  margin-top: 15px;
+  transition: background-color 0.3s ease;
+}
+
+.unlock-btn:hover {
+  filter: brightness(90%);
+}
+/* === WEBSITE SHORTCUT ICONS === */
+.shortcut-row {
+  gap: 18px;
+}
+
+.shortcut-icon {
+  width: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+}
+
+.shortcut-icon img {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  object-fit: contain;
+  background: var(--card-bg);
+  padding: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  transition: transform 0.2s ease;
+}
+
+.shortcut-icon:hover img {
+  transform: scale(1.1);
+}
+
+.shortcut-icon span {
+  margin-top: 6px;
+  font-size: 12px;
+  text-align: center;
+  color: var(--text-color);
+}
+
+/* Remove button */
+.shortcut-remove {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  background: var(--button-bg);
+  color: #fff;
+  border: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 14px;
+  cursor: pointer;
+  display: none;
+}
+
+.shortcut-icon:hover .shortcut-remove {
+  display: block;
+}
+#randomBtn {
+background: var(--button-bg);
+  color: var(--button-text);
+  border: none;
+  padding: 10px 15px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+#randomBtn:active {
+  transform: scale(0.95);
+}
+    /* MEDIA PICKER */
+
+.media-picker {
+  margin: 15px 0;
+  padding: 14px;
+  background: var(--card-bg);
+  border-radius: 12px;
+  color: var(--text-color);
+}
+
+.media-picker h3 {
+  margin-bottom: 12px;
+}
+
+.media-picker-btn {
+  display: block;
+  padding: 12px;
+  background: var(--button-bg);
+  color: var(--button-text) !important;
+  border-radius: 8px;
+  text-align: center;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#wallpaperMediaPreview {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.media-preview-item {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--bg-color);
+}
+
+.media-preview-item img,
+.media-preview-item video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.media-preview-item .media-type {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  background: rgba(0,0,0,.7);
+  color: white;
+  padding: 3px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+}
+
+.media-preview-item button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 50%;
+  background: #d32f2f;
+  color: white;
+  cursor: pointer;
+}
+
+#wallpaperMediaCount {
+  margin: 10px 0;
+  font-size: 13px;
+  color: var(--text-color);
+}
+
+/* WALLPAPER VIDEO */
+
+#wallpaper {
+  overflow: hidden;
+}
+
+#wallpaperVideo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none;
+  pointer-events: none;
+  z-index: 0;
+}
+
+#wallpaper > section {
+  position: relative;
+  z-index: 1;
+}
+  </style>
+</head>
+<body>
+ <!-- Full-page wallpaper -->
+<div id="wallpaper">
+  <video id="wallpaperVideo"
+       muted
+       autoplay
+       loop
+       playsinline
+       preload="none">
+  </video>
+  <section class="row">
+<div class="container" id="movieList"></div>
+</section>
+<!-- Website Shortcuts Row -->
+<section class="row">
+  <div class="container shortcut-row" id="shortcutList"></div>
+</section>
+</div>
+
+<!-- Trigger Button -->
+
+
+<!-- Popup Overlay -->
+<div class="popupOverlay" id="popup1">
+  <div class="popupContent">
+    <div class="popupHeader">
+    <h2>Settings</h2>
+    <button class="closePopupBtn">X</button>
+    </div>
+    <div class="popupBody">
+    <button class="openPopupBtn" data-popup="popup2">Widget</button>
+        <button class="openPopupBtn" data-popup="popup3">Wallpaper</button>
+       <button class="openPopupBtn" data-popup="popup4">Navigation</button>
+       <button id="latButton" class="openPopupBtn" style="display:none;" data-popup="popup5">Input</button>
+       <button onclick="randomPick()" id="randomBtn">
+  Random Pick
+</button>
+<button onclick="randomOpen()">
+  Random Open
+</button>
+       
+
+</div>
+  </div>
+  
+</div>
+<div class="popupOverlay" id="popup2">
+  <div class="popupContent">
+        <div class="popupHeader">
+    <h2>Widgets</h2>
+  
+    <button class="closePopupBtn">X</button>
+  </div>
+      <div class="popupBody">
+<!-- ID MODE -->
+<div class="modal" id="shortcutModal">
+  <div class="modal-content">
+
+    <h2 id="modalTitle">Add Shortcut</h2>
+
+    <!-- MODE SWITCH -->
+    <div class="modal-modes">
+      <button onclick="setAddMode('id')" class="mode-btn">Add by ID</button>
+      <button onclick="setAddMode('manual')" class="mode-btn">Manual Add</button>
+      <button onclick="openWebsiteModal()">Add Website Shortcut</button>
+    </div>
+
+    <!-- ID MODE -->
+<!-- ID MODE -->
+<div id="idMode" class="modal-section" style="display:none;">
+  <input
+    type="text"
+    id="modalMovieID"
+    placeholder="Enter Movie ID (e.g. FPRE-131)"
+  >
+</div>
+
+    <!-- MANUAL MODE -->
+    <div id="manualMode" class="modal-section">
+      <input
+        type="text"
+        id="modalMovieTitleManual"
+        placeholder="Enter title"
+      >
+      <input
+        type="text"
+        id="modalMoviePoster"
+        placeholder="Enter poster URL"
+      >
+      <input
+        type="text"
+        id="modalMovieLink"
+        placeholder="Enter page link"
+      >
+    </div>
+
+    <!-- ACTIONS -->
+    <div style="text-align:right; margin-top:12px;">
+      <button class="save-btn" id="modalSaveBtn">Save</button>
+      <button class="cancel-btn" id="modalCancelBtn">Cancel</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- Movie Item Editor (inside selected row) -->
+
+</div>
+  </div>
+</div>
+
+<div class="popupOverlay" id="popup3">
+  <div class="popupContent" id="wallpaper-options">
+
+    <div class="popupHeader">
+      <h2>Wallpaper Carousel</h2>
+      <button class="closePopupBtn">X</button>
+    </div>
+
+    <div class="popupBody">
+<!-- MEDIA PICKER -->
+<div class="media-picker">
+
+  <h3>Media Wallpaper</h3>
+
+  <label for="wallpaperMediaInput" class="media-picker-btn">
+    ＋ Choose Images & Videos
+  </label>
+
+  <input
+    type="file"
+    id="wallpaperMediaInput"
+    accept="image/*,video/*"
+    multiple
+    hidden
+  >
+
+  <div id="wallpaperMediaPreview"></div>
+
+  <p id="wallpaperMediaCount">0 media selected</p>
+
+  <button type="button" onclick="clearWallpaperMedia()">
+    Clear Selected Media
+  </button>
+
+</div>
+      <!-- Manual URLs -->
+      <label>Custom Wallpaper URLs</label>
+
+      <textarea
+        id="wallpaper-list"
+        placeholder="One URL per line"
+        style="
+          width:100%;
+          height:120px;
+          padding:8px;
+          margin-bottom:10px;
+        "
+      ></textarea>
+
+      <!-- Local Folders -->
+      <label>Image Folder</label>
+
+<select id="folderSelect">
+  <option value="">None</option>
+  <option value="__all__">All Folders</option>
+  <option value="Nagi-Hikaru">Nagi Hikaru</option>
+  <option value="Momona-Koibuchi">Momona Koibuchi</option>
+  <option value="Ai-Kano">Ai Kano</option>
+  <option value="Himari">Himari</option>
+  <option value="Mina-Kitano">Mina Kitano</option>
+  <option value="Mei-Washio">Mei Washio</option>
+  <option value="Angela-White">Angela White</option>
+  <option value="ALYX-STAR">ALYX STAR</option>
+</select>
+
+      <br><br>
+
+      <!-- Remote Actress Galleries -->
+      <label>Remote Gallery</label>
+
+      <select id="gallerySelect">
+        <option value="">None</option>
+        <option value="__all__">All Actresses</option>
+      </select>
+
+      <br><br>
+
+      <label>Change Every (seconds)</label>
+
+      <input
+        type="number"
+        id="wallpaper-delay"
+        value="10"
+        min="1"
+      >
+
+      <br><br>
+
+      <button onclick="saveWallpapers()">
+        Save
+      </button>
+
+      <button onclick="startWallpaperCarousel()">
+        Start Carousel
+      </button>
+
+      <button onclick="stopWallpaperCarousel()">
+        Stop Carousel
+      </button>
+
+    </div>
+
+  </div>
+</div>
+  <div class="popupOverlay" id="popup5">
+<!-- Wallpaper change option -->
+<div class="popupContent" >
+          <div class="popupHeader">
+                <button class="closePopupBtn">X</button>
+     <h2> Input</h2>
+     
+  
+  
+  </div>
+        <div class="popupBody">
+  <div id="passwordBar" style="display:none;">
+    <input type="password" id="unlockPassword" placeholder="Enter Password" class="password-input">
+    <button onclick="unlockJAV()" class="unlock-btn">Unlock</button>
+
+  </div>
+</div>
+</div>
+</div>
+<!-- Bottom Navigation -->
+<!-- Bottom vertical nav -->
+<!-- Bottom horizontal nav -->
+<div id="bottomNav">
+  <ul id="bottomNavMenu">
+   <li draggable="true"class="openPopupBtn" data-icon="⚙️"data-popup="popup1"><span><img src="images/icons/Settings.svg" class="nav-icon"></span></li>
+   <li draggable="false" class="openPopupBtn">
+        <label class="switch">
+    <input type="checkbox" id="toggleUnlock" class="latinput">
+    <span class="slider round"></span>
+
+  </label>
+  </li>
+  </ul>
+</div>
+
+<div class="popupOverlay" id="popup4">
+<!-- Editable nav panel -->
+<div class="popupContent" id="editBottomNav">
+            <div class="popupHeader">
+  <h3 class="nolam">Edit Nav</h3>
+  </div>
+          <div class="popupBody">
+<input id="newNavText" placeholder="Name">
+  <input id="newNavLink" placeholder="Link">
+<select id="newNavIcon">
+  <option value="images/icons/Home.svg">Home</option>
+  <option value="images/icons/Search.svg">Search</option>
+  <option value="images/icons/Settings.svg">Settings</option>
+  <option value="images/icons/Actress.svg">Star</option>
+</select>
+  <button onclick="addBottomNavItem()">Add Item</button>
+        <button class="closePopupBtn">X</button>
+        </div>
+</div>
+</div>
+<script src="data/Remote-gallery.js"></script>
+<script src="data/Remote-gallery2.js"></script>
+<script>
+function buildRemoteImages(actressData) {
+  if (!actressData?.gallery) return [];
+
+  const images = [];
+
+  actressData.gallery.forEach(item => {
+    for (let i = 1; i <= item.count; i++) {
+      images.push(
+        `https://pics.dmm.co.jp/digital/video/${item.code}/${item.code}jp-${i}.jpg`
+      );
+    }
+  });
+
+  return images;
+}
+const actressesList = [
+  {
+    key: "Momona-Koibuchi",
+    displayName: "Momona Koibuchi",
+    folder: "Momona Koibuchi",
+    totalImages: 244,
+    startIndex: 3
+  },
+  {
+    key: "Nagi-Hikaru",
+    displayName: "Nagi Hikaru",
+    folder: "Nagi Hikaru",
+    totalImages: 121,
+    startIndex: 11
+  },
+  {
+    key: "Himari",
+    displayName: "Himari",
+    folder: "Himari",
+    totalImages: 162,
+    startIndex: 3
+  },
+  {
+    key: "ALYX-STAR",
+    displayName: "ALYX STAR",
+    folder: "ALYX STAR",
+    totalImages: 64,
+    startIndex: 2
+  },
+  {
+    key: "Mei-Washio",
+    displayName: "Mei Washio",
+    folder: "Mei Washio",
+    totalImages: 270,
+    startIndex: 1
+  },
+  {
+    key: "Angela-White",
+    displayName: "Angela White",
+    folder: "Angela White",
+    totalImages: 596,
+    startIndex: 1
+  },
+  {
+    key: "Mina-Kitano",
+    displayName: "Mina Kitano",
+    folder: "Mina Kitano",
+    totalImages: 237,
+    startIndex: 1
+  },
+  {
+    key: "Ai-Kano",
+    displayName: "Ai Kano",
+    folder: "Ai Kano",
+    totalImages: 425,
+    startIndex: 1
+  }
+];
+</script>
+<script>
+const wallpaperDiv = document.getElementById("wallpaper");
+
+let wallpaperTimer = null;
+let wallpaperIndex = 0;
+
+/* -------------------------
+   SAVE SETTINGS
+-------------------------- */
+function saveWallpapers() {
+
+  localStorage.setItem(
+    "wallpaperList",
+    document.getElementById("wallpaper-list").value
+  );
+
+  localStorage.setItem(
+    "wallpaperFolder",
+    document.getElementById("folderSelect").value
+  );
+
+  localStorage.setItem(
+    "wallpaperGallery",
+    document.getElementById("gallerySelect").value
+  );
+
+  localStorage.setItem(
+    "wallpaperDelay",
+    document.getElementById("wallpaper-delay").value
+  );
+
+  alert("Wallpaper settings saved");
+}
+
+/* -------------------------
+   GET WALLPAPERS (your logic)
+-------------------------- */
+
+
+/* -------------------------
+   START CAROUSEL
+-------------------------- */
+function startWallpaperCarousel() {
+
+  const wallpapers = getSelectedWallpapers();
+
+  if (!wallpapers.length) {
+    alert("No wallpapers found");
+    return;
+  }
+
+  stopWallpaperCarousel();
+
+  let wallpaperIndex =
+    parseInt(localStorage.getItem("currentWallpaperIndex")) || 0;
+
+  const delay =
+    parseInt(localStorage.getItem("wallpaperDelay")) || 10;
+
+  function nextWallpaper() {
+
+    wallpaperDiv.style.backgroundImage =
+      `url("${wallpapers[wallpaperIndex]}")`;
+
+    wallpaperIndex =
+      (wallpaperIndex + 1) % wallpapers.length;
+
+    localStorage.setItem(
+      "currentWallpaperIndex",
+      wallpaperIndex
+    );
+  }
+
+  nextWallpaper();
+
+  wallpaperTimer = setInterval(
+    nextWallpaper,
+    delay * 1000
+  );
+
+  localStorage.setItem(
+    "wallpaperAutoStart",
+    "true"
+  );
+}
+
+/* -------------------------
+   STOP CAROUSEL
+-------------------------- */
+function stopWallpaperCarousel() {
+  clearInterval(wallpaperTimer);
+}
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+  document.getElementById("wallpaper-list").value =
+    localStorage.getItem("wallpaperList") || "";
+
+  document.getElementById("folderSelect").value =
+    localStorage.getItem("wallpaperFolder") || "";
+
+  document.getElementById("gallerySelect").value =
+    localStorage.getItem("wallpaperGallery") || "";
+
+  document.getElementById("wallpaper-delay").value =
+    localStorage.getItem("wallpaperDelay") || 10;
+
+});
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+  const select = document.getElementById("gallerySelect");
+
+  Object.entries(window.remoteActresses || {})
+    .forEach(([key, actress]) => {
+
+      const option = document.createElement("option");
+
+      option.value = key;
+      option.textContent =
+        actress.displayName || key;
+
+      select.appendChild(option);
+
+    });
+
+});
+
+function getActressImages(key) {
+  const a = actresses[key];
+  if (!a) return [];
+
+  const images = [];
+
+  for (let i = a.startIndex; i <= a.totalImages; i++) {
+    images.push(
+      `${a.imageFolder}${a.displayName}${i}.jpg`
+    );
+  }
+
+  return images;
+}
+
+function applyWallpaperFromActress(key) {
+  const images = getActressImages(key);
+  if (!images.length) return;
+
+  let i = 0;
+
+  function setBg() {
+    wallpaperDiv.style.backgroundImage =
+      `url('${images[i]}')`; // ✅ FIXED
+
+    i = (i + 1) % images.length;
+  }
+
+  setBg();
+  setInterval(setBg, 5000);
+}
+const actresses = Object.fromEntries(
+  actressesList.map(a => [
+    a.key,
+    {
+      displayName: a.displayName,
+      imageFolder: `images/${a.folder}/`,
+      totalImages: a.totalImages,
+      startIndex: a.startIndex
+    }
+  ])
+);
+
+</script>
+<script>
+function getSelectedWallpapers() {
+  let wallpapers = [];
+
+  wallpapers.push(
+    ...document.getElementById("wallpaper-list")
+      .value
+      .split("\n")
+      .map(x => x.trim())
+      .filter(Boolean)
+  );
+
+  const folder = document.getElementById("folderSelect").value;
+
+if (folder) {
+  if (folder === "__all__") {
+    Object.keys(actresses).forEach(key => {
+      wallpapers.push(...getActressImages(key));
+    });
+  } else if (actresses[folder]) {
+    wallpapers.push(...getActressImages(folder));
+  }
+}
+
+  const actress = document.getElementById("gallerySelect").value;
+
+  if (actress && window.remoteActresses) {
+    if (actress === "__all__") {
+      Object.values(window.remoteActresses).forEach(a => {
+        wallpapers.push(...buildRemoteImages(a));
+      });
+    } else {
+      wallpapers.push(...buildRemoteImages(window.remoteActresses[actress]));
+    }
+  }
+
+  return wallpapers;
+}
+</script>
+<script>
+const navMenu = document.getElementById('bottomNavMenu');
+const STORAGE_KEY = 'bottomNavItems';
+let draggedItem = null;
+
+/* ---------- DEFAULT NAV ITEMS ---------- */
+const defaultNavItems = [
+  { text: 'Home', link: 'index.html', icon: 'images/icons/Home.svg' },
+  { text: 'Search', link: 'search.html', icon: 'images/icons/Search.svg' }
+
+];
+
+/* ---------- LOAD NAV ITEMS ---------- */
+function loadBottomNav() {
+  let saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+
+  // If empty, use default items
+  if (!saved.length) {
+    saved = defaultNavItems;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+  }
+
+  saved.forEach(item => createNavItem(item.text, item.link, item.icon || ''));
+}
+
+/* ---------- SAVE NAV ITEMS ---------- */
+function saveBottomNav() {
+  const items = [];
+  navMenu.querySelectorAll('li').forEach(li => {
+    items.push({
+      text: li.querySelector('a').textContent,
+      link: li.querySelector('a').href,
+      icon: li.dataset.icon || ''
+    });
+  });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+}
+
+/* ---------- CREATE NAV ITEM ---------- */
+function createNavItem(text, link, icon = '') {
+  const li = document.createElement('li');
+  li.draggable = true;
+  li.dataset.icon = icon;
+
+  const iconHTML = icon && icon.includes('/')
+    ? `<img src="${icon}" class="nav-icon">`
+    : '';
+
+  li.innerHTML = `
+    ${iconHTML}
+    <a href="${link}">${text}</a>
+    <button class="removeNav">✕</button>
+  `;
+
+  li.querySelector('.removeNav').onclick = () => {
+    li.remove();
+    saveBottomNav();
+  };
+
+  li.addEventListener('dragstart', e => {
+    draggedItem = li;
+    li.classList.add('dragging');
+  });
+
+  li.addEventListener('dragend', () => {
+    draggedItem = null;
+    li.classList.remove('dragging');
+    saveBottomNav();
+  });
+
+  li.addEventListener('dragover', e => {
+    e.preventDefault();
+    const current = e.target.closest('li');
+    if (!current || current === draggedItem) return;
+    navMenu.insertBefore(draggedItem, current.nextSibling);
+  });
+
+  navMenu.appendChild(li);
+}
+
+/* ---------- ADD NEW NAV ITEM ---------- */
+function addBottomNavItem() {
+  const text = document.getElementById('newNavText').value.trim();
+  const link = document.getElementById('newNavLink').value.trim();
+  const icon = document.getElementById('newNavIcon')?.value || '';
+
+  if (!text || !link) return alert('Enter both name and link');
+
+  createNavItem(text, link, icon);
+  saveBottomNav();
+
+  document.getElementById('newNavText').value = '';
+  document.getElementById('newNavLink').value = '';
+}
+
+/* ---------- INIT ---------- */
+document.addEventListener('DOMContentLoaded', loadBottomNav);
+</script>
+<script>
+// --------------------
+// OPEN POPUP
+// --------------------
+document.querySelectorAll('.openPopupBtn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const popup = document.getElementById(btn.dataset.popup);
+    if (popup) popup.style.display = 'flex';
+  });
+});
+
+// --------------------
+// CLOSE POPUP
+// --------------------
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('closePopupBtn')) {
+    e.target.closest('.popupOverlay').style.display = 'none';
+  }
+});
+
+// --------------------
+// DRAG ONLY FROM HEADER
+// --------------------
+document.querySelectorAll('.popupHeader').forEach(header => {
+  const popup = header.closest('.popupContent');
+  let dragging = false;
+  let startX = 0, startY = 0, x = 0, y = 0;
+
+  header.addEventListener('mousedown', startDrag);
+  header.addEventListener('touchstart', startDrag, { passive: false });
+
+  function startDrag(e) {
+    dragging = true;
+    const p = e.touches ? e.touches[0] : e;
+    startX = p.clientX - x;
+    startY = p.clientY - y;
+
+    document.addEventListener('mousemove', drag);
+    document.addEventListener('touchmove', drag, { passive: false });
+    document.addEventListener('mouseup', stopDrag);
+    document.addEventListener('touchend', stopDrag);
+  }
+
+  function drag(e) {
+    if (!dragging) return;
+    const p = e.touches ? e.touches[0] : e;
+    x = p.clientX - startX;
+    y = p.clientY - startY;
+    popup.style.transform = `translate(${x}px, ${y}px)`;
+  }
+
+  function stopDrag() {
+    dragging = false;
+    document.removeEventListener('mousemove', drag);
+    document.removeEventListener('touchmove', drag);
+    document.removeEventListener('mouseup', stopDrag);
+    document.removeEventListener('touchend', stopDrag);
+  }
+});
+</script>
+<script src="data/Data.js"></script>
+<script src="data/Actresses.js"></script>
+<script src="js/18res.js"></script>
+<script>
+/* =========================================================
+   CONFIG
+========================================================= */
+const JAV_UNLOCKED = localStorage.getItem("javUnlocked") === "true";
+
+/* =========================================================
+   STORED MOVIES (LOCAL)
+========================================================= */
+let movies = JSON.parse(localStorage.getItem("movies")) || [];
+
+function saveMovies() {
+  localStorage.setItem("movies", JSON.stringify(movies));
+}
+
+/* =========================================================
+   RENDER MOVIES
+========================================================= */
+function renderMovies() {
+  const container = document.getElementById("movieList");
+  if (!container) return;
+
+  container.innerHTML = "";
+
+  movies.forEach((movie, index) => {
+    // Hide JAV if locked
+if ((movie.type === "jav" || movie.type === "pornstar") && !JAV_UNLOCKED) return;
+
+    const card = document.createElement("div");
+    card.className = "card";
+
+    card.innerHTML = `
+      <button class="remove-btn">×</button>
+      <img src="${movie.poster}" alt="${movie.title}">
+      <div class="title">${movie.title}</div>
+    `;
+
+    card.querySelector(".remove-btn").onclick = () => removeMovie(index);
+
+    card.onclick = e => {
+      if (!e.target.classList.contains("remove-btn")) {
+        window.open(movie.link, "_blank");
+      }
+    };
+
+    container.appendChild(card);
+  });
+}
+
+function removeMovie(index) {
+  if (!movies[index]) return;
+
+  if (confirm(`Remove "${movies[index].title}"?`)) {
+    movies.splice(index, 1);
+    saveMovies();
+    renderMovies();
+  }
+}
+
+/* =========================================================
+   ADD BY ID (FROM DATA_MOVIES ONLY)
+========================================================= */
+function addMovieById(id) {
+  if (!id) {
+    alert("Enter a valid ID");
+    return false;
+  }
+
+  const found = window.movieArray.find(m => m.id.toLowerCase() === id.toLowerCase());
+
+  if (!found) {
+    alert("ID not found in data");
+    return false;
+  }
+
+  if ((found.type === "jav" || found.type === "pornstar") && !JAV_UNLOCKED) {
+
+    return false;
+}
+
+  if (movies.some(m => m.id === found.id)) {
+    alert("This item is already added");
+    return false;
+  }
+
+  movies.push({
+    id: found.id,
+    type: found.type,
+    title: found.title,
+    poster: found.thumbnail || found.banner || "",
+    link: found.link
+  });
+
+  saveMovies();
+  renderMovies();
+  return true;
+}
+
+/* =========================================================
+   MODAL ELEMENTS
+========================================================= */
+const modal = document.getElementById("shortcutModal");
+const modalTitleEl = document.getElementById("modalTitle");
+
+const idInput = document.getElementById("modalMovieID"); // <- ID input for Add by ID
+const manualTitleInput = document.getElementById("modalMovieTitleManual");
+const posterInput = document.getElementById("modalMoviePoster");
+const linkInput = document.getElementById("modalMovieLink");
+
+const saveBtn = document.getElementById("modalSaveBtn");
+const cancelBtn = document.getElementById("modalCancelBtn");
+
+let currentMode = "manual";
+
+/* =========================================================
+   MODAL CONTROL
+========================================================= */
+function openModal(mode = "manual") {
+  setAddMode(mode);
+  modal.style.display = "flex";
+}
+
+function closeModal() {
+  modal.style.display = "none";
+  idInput.value = "";
+  manualTitleInput.value = "";
+  posterInput.value = "";
+  linkInput.value = "";
+}
+
+/* =========================================================
+   MODE SWITCH
+========================================================= */
+function setAddMode(mode) {
+  currentMode = mode;
+
+  document.getElementById("idMode").style.display =
+    mode === "id" ? "block" : "none";
+
+  document.getElementById("manualMode").style.display =
+    mode === "manual" ? "block" : "none";
+
+  modalTitleEl.innerText =
+    mode === "id" ? "Add Shortcut by ID" : "Add Shortcut (Manual)";
+}
+
+/* =========================================================
+   SAVE BUTTON
+========================================================= */
+saveBtn.onclick = () => {
+  // ID MODE
+  if (currentMode === "id") {
+    const id = idInput.value.trim();
+    if (addMovieById(id)) closeModal(); // only close if successfully added
+    return;
+  }
+
+  // MANUAL MODE
+  if (currentMode === "manual") {
+  const title = manualTitleInput.value.trim();
+  const poster = posterInput.value.trim();
+  const link = linkInput.value.trim();
+
+  if (!title || !poster || !link) {
+    alert("Fill all fields");
+    return;
+  }
+
+  // 🔹 WEBSITE SHORTCUT
+  if (addType === "website") {
+    shortcuts.push({
+      title,
+      icon: poster,
+      link
+    });
+    saveShortcuts();
+    renderShortcuts();
+    closeModal();
+    return;
+  }
+
+  // 🔹 MOVIE SHORTCUT (default)
+  movies.push({ type: "manual", title, poster, link });
+  saveMovies();
+  renderMovies();
+  closeModal();
+}
+};
+
+cancelBtn.onclick = closeModal;
+
+window.onclick = e => {
+  if (e.target === modal) closeModal();
+};
+
+/* =========================================================
+   INIT
+========================================================= */
+renderMovies();
+</script>
+<script> 
+  // Select the input by class
+    const inputElement = document.querySelector('.latinput');
+
+    // Select the button by id
+    const buttonElement = document.getElementById('latButton');
+
+    // Add click event listener to input
+    inputElement.addEventListener('click', function() {
+      buttonElement.style.display = 'inline-block'; // Show the button
+    });
+</script>
+<script>
+/* =========================================================
+   WEBSITE SHORTCUTS
+========================================================= */
+
+let shortcuts = JSON.parse(localStorage.getItem("shortcuts")) || [];
+
+function saveShortcuts() {
+  localStorage.setItem("shortcuts", JSON.stringify(shortcuts));
+}
+
+/* =========================================================
+   RENDER SHORTCUTS
+========================================================= */
+function renderShortcuts() {
+  const container = document.getElementById("shortcutList");
+  if (!container) return;
+
+  container.innerHTML = "";
+
+  shortcuts.forEach((site, index) => {
+    const div = document.createElement("div");
+    div.className = "shortcut-icon";
+    div.style.position = "relative";
+
+    div.innerHTML = `
+      <button class="shortcut-remove">×</button>
+      <img src="${site.icon}" alt="${site.title}">
+      <span>${site.title}</span>
+    `;
+
+    div.querySelector(".shortcut-remove").onclick = e => {
+      e.stopPropagation();
+      if (confirm(`Remove "${site.title}"?`)) {
+        shortcuts.splice(index, 1);
+        saveShortcuts();
+        renderShortcuts();
+      }
+    };
+
+    div.onclick = () => {
+      window.open(site.link, "_blank");
+    };
+
+    container.appendChild(div);
+  });
+}
+</script>
+<script>
+function addWebsiteShortcut(title, icon, link) {
+  shortcuts.push({
+    title,
+    icon,
+    link
+  });
+
+  saveShortcuts();
+  renderShortcuts();
+}
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  renderMovies();
+  renderShortcuts();
+});
+</script>
+<script>
+let addType = "movie"; // movie | website
+
+function openWebsiteModal() {
+  addType = "website";
+  openModal("manual");
+
+  document.getElementById("modalTitle").innerText = "Add Website Shortcut";
+  document.getElementById("modalMoviePoster").placeholder = "Website Icon URL";
+  document.getElementById("modalMovieLink").placeholder = "Website URL";
+}
+function randomPick() {
+
+  const allMovies = [
+    ...(window.movieArray || []),
+    ...(window.movieArray2 || [])
+  ];
+
+  const actressKeys = Object.keys(actressData);
+
+  if (!actressKeys.length) return;
+
+  // Random actress
+  const actressId =
+    actressKeys[Math.floor(Math.random() * actressKeys.length)];
+
+  const actress = actressData[actressId];
+
+  const actressName =
+    actress.name.trim().toLowerCase();
+
+  // Movies belonging to actress
+  const actressMovies = allMovies.filter(movie => {
+
+    if (!Array.isArray(movie.cast))
+      return false;
+
+    return movie.cast.some(c =>
+      c.name?.trim().toLowerCase() === actressName
+    );
+
+  });
+
+  // No movie found
+  if (!actressMovies.length) {
+    alert(`No movies found for ${actress.name}`);
+    return;
+  }
+
+  // Random movie
+  const movie =
+    actressMovies[Math.floor(Math.random() * actressMovies.length)];
+
+  // Open page
+  location.href =
+    movie.type?.toLowerCase() === "aav"
+      ? `AAs.html?id=${movie.id}`
+      : `AVs.html?id=${movie.id}`;
+}
+const searchSites = [
+  "https://www.pornhub.com/video/search?search=",
+  "https://www.eporner.com/search/",
+  "https://www.xnxx.com/search/",
+  "https://spankbang.com/s/%s/"
+];
+
+const searchTopics = [
+"Actress", "Amateur", "Anal", "Beautiful Tits", "Big Ass", "Big Tits", "Cheating", "Cheating Wife", "College Girl", "Cosplay", "Couple", "Cowgirl", "Cream Pie", "Debut", "Gym", "Latina", "Lesbian", "Lotion", "Married Woman", "Matured Woman", "MILF", "Mom", "Nurse", "Older Sister", "Office Lady", "Orgasm", "POV", "Sister", "Teacher", "Uniform"
+
+
+];
+
+const randomPool = [
+  { type: "jav" }, // your randomPick()
+
+  { type: "search" }, // random site + random query
+
+  { type: "search" },
+
+  { type: "search" },
+
+  { type: "website", url: "https://example.com" }
+];
+function randomOpen() {
+
+  const item =
+    randomPool[Math.floor(Math.random() * randomPool.length)];
+
+  // 🔥 JAV / AAV RANDOM
+  if (item.type === "jav") {
+    return randomPick();
+  }
+
+  // 🔍 RANDOM SEARCH (site + query)
+  if (item.type === "search") {
+
+    const site =
+      searchSites[Math.floor(Math.random() * searchSites.length)];
+
+    const topic =
+      searchTopics[Math.floor(Math.random() * searchTopics.length)];
+
+    location.href = site + encodeURIComponent(topic);
+    return;
+  }
+
+  // 🌐 DIRECT WEBSITE
+  if (item.type === "website") {
+    location.href = item.url;
+  }
+}
+</script>
+  <script>
+/* =========================================
+   UNIPLEX MEDIA WALLPAPER SYSTEM
+   IndexedDB + Images + Muted Videos
+========================================= */
+
+const MEDIA_DB_NAME = "UNIPLEX_WallpaperDB";
+const MEDIA_STORE = "wallpapers";
+
+let mediaDB = null;
+let wallpaperMedia = [];
+let mediaObjectURLs = new Map();
+let currentWallpaperURL = null;
+let currentWallpaperIsVideo = false;
+
+/* =========================================
+   OPEN DATABASE
+========================================= */
+
+function openMediaDB() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(MEDIA_DB_NAME, 1);
+
+    request.onupgradeneeded = event => {
+      const db = event.target.result;
+
+      if (!db.objectStoreNames.contains(MEDIA_STORE)) {
+        db.createObjectStore(MEDIA_STORE, {
+          keyPath: "id",
+          autoIncrement: true
+        });
+      }
+    };
+
+    request.onsuccess = () => {
+      mediaDB = request.result;
+      resolve(mediaDB);
+    };
+
+    request.onerror = () => reject(request.error);
+  });
+}
+
+/* =========================================
+   DATABASE OPERATIONS
+========================================= */
+
+function mediaTransaction(mode, callback) {
+  return new Promise((resolve, reject) => {
+    const transaction = mediaDB.transaction(
+      MEDIA_STORE,
+      mode
+    );
+
+    const store = transaction.objectStore(MEDIA_STORE);
+
+    callback(store, resolve, reject);
+
+    transaction.onerror = () => reject(transaction.error);
+  });
+}
+
+function getAllMedia() {
+  return new Promise((resolve, reject) => {
+    const request = mediaDB
+      .transaction(MEDIA_STORE, "readonly")
+      .objectStore(MEDIA_STORE)
+      .getAll();
+
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+function saveMedia(file) {
+  return mediaTransaction("readwrite", (store, resolve, reject) => {
+    const request = store.add({
+      name: file.name,
+      type: file.type,
+      blob: file,
+      dateAdded: Date.now()
+    });
+
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+function deleteMedia(id) {
+  return mediaTransaction("readwrite", (store, resolve, reject) => {
+    const request = store.delete(id);
+
+    request.onsuccess = () => resolve();
+    request.onerror = () => reject(request.error);
+  });
+}
+
+/* =========================================
+   MEDIA PICKER
+========================================= */
+
+const mediaInput = document.getElementById(
+  "wallpaperMediaInput"
+);
+
+mediaInput.addEventListener("change", async () => {
+
+  const files = Array.from(mediaInput.files || []);
+
+  if (!files.length) return;
+
+  try {
+    for (const file of files) {
+
+      if (
+        !file.type.startsWith("image/") &&
+        !file.type.startsWith("video/")
+      ) continue;
+
+      await saveMedia(file);
+    }
+
+    await refreshWallpaperMedia();
+
+  } catch (error) {
+    console.error("Media saving failed:", error);
+    alert("Could not save selected media.");
+  }
+
+  mediaInput.value = "";
+});
+
+/* =========================================
+   RENDER SELECTED MEDIA
+========================================= */
+
+async function refreshWallpaperMedia() {
+
+  wallpaperMedia = await getAllMedia();
+
+  const container = document.getElementById(
+    "wallpaperMediaPreview"
+  );
+
+  container.innerHTML = "";
+
+  mediaObjectURLs.forEach(url => URL.revokeObjectURL(url));
+  mediaObjectURLs.clear();
+
+  wallpaperMedia.forEach(item => {
+
+    const url = URL.createObjectURL(item.blob);
+
+    mediaObjectURLs.set(item.id, url);
+
+    const div = document.createElement("div");
+    div.className = "media-preview-item";
+
+    const preview = document.createElement(
+      item.type.startsWith("video/") ? "video" : "img"
+    );
+
+    preview.src = url;
+
+    if (preview.tagName === "VIDEO") {
+      preview.muted = true;
+      preview.playsInline = true;
+      preview.preload = "none";
+    }
+
+    const typeLabel = document.createElement("span");
+    typeLabel.className = "media-type";
+    typeLabel.textContent =
+      item.type.startsWith("video/") ? "VIDEO" : "IMAGE";
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.textContent = "×";
+
+    removeButton.onclick = async () => {
+      await deleteMedia(item.id);
+      await refreshWallpaperMedia();
+    };
+
+    div.append(preview, typeLabel, removeButton);
+    container.appendChild(div);
+
+  });
+
+  document.getElementById("wallpaperMediaCount").textContent =
+    `${wallpaperMedia.length} media selected`;
+}
+
+/* =========================================
+   CLEAR ALL SELECTED MEDIA
+========================================= */
+
+async function clearWallpaperMedia() {
+
+  if (!confirm("Remove all selected wallpaper media?")) {
+    return;
+  }
+
+  await mediaTransaction("readwrite", (store, resolve, reject) => {
+    const request = store.clear();
+
+    request.onsuccess = () => resolve();
+    request.onerror = () => reject(request.error);
+  });
+
+  await refreshWallpaperMedia();
+
+}
+
+/* =========================================
+   BUILD WALLPAPER PLAYLIST
+========================================= */
+
+async function buildWallpaperPlaylist() {
+
+  const playlist = [];
+
+  const media = await getAllMedia();
+
+  media.forEach(item => {
+
+    const url = URL.createObjectURL(item.blob);
+
+    playlist.push({
+      url,
+      type: item.type.startsWith("video/") ? "video" : "image",
+      name: item.name
+    });
+
+  });
+
+  // Existing custom URLs, folders and galleries
+  const oldWallpapers = getSelectedWallpapers();
+
+  oldWallpapers.forEach(url => {
+
+    const isVideo = /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url);
+
+    playlist.push({
+      url,
+      type: isVideo ? "video" : "image",
+      name: url
+    });
+
+  });
+
+  return playlist;
+}
+
+/* =========================================
+   DISPLAY WALLPAPER
+========================================= */
+
+function displayWallpaper(item) {
+
+  const video = document.getElementById("wallpaperVideo");
+
+  if (!item) return;
+
+  currentWallpaperURL = item.url;
+  currentWallpaperIsVideo = item.type === "video";
+
+  if (item.type === "video") {
+
+    wallpaperDiv.style.backgroundImage = "none";
+
+    video.pause();
+    video.removeAttribute("src");
+
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    video.loop = true;
+    video.preload = "none";
+
+    video.src = item.url;
+    video.style.display = "block";
+
+    video.load();
+
+    const playPromise = video.play();
+
+    if (playPromise !== undefined) {
+      playPromise.catch(error => {
+        console.log("Video autoplay unavailable:", error);
+      });
+    }
+
+  } else {
+
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+    video.style.display = "none";
+
+    wallpaperDiv.style.backgroundImage =
+      `url("${item.url}")`;
+  }
+}
+
+/* =========================================
+   START WALLPAPER CAROUSEL
+========================================= */
+
+async function startWallpaperCarousel() {
+
+  try {
+
+    const wallpapers = await buildWallpaperPlaylist();
+
+    if (!wallpapers.length) {
+      alert("No wallpapers found");
+      return;
+    }
+
+    stopWallpaperCarousel();
+
+    let index = parseInt(
+      localStorage.getItem("currentWallpaperIndex")
+    ) || 0;
+
+    index = index % wallpapers.length;
+
+    const delay = Math.max(
+      1,
+      parseInt(
+        document.getElementById("wallpaper-delay").value
+      ) || 10
+    );
+
+    function nextWallpaper() {
+
+      displayWallpaper(wallpapers[index]);
+
+      localStorage.setItem(
+        "currentWallpaperIndex",
+        index
+      );
+
+      index = (index + 1) % wallpapers.length;
+    }
+
+    nextWallpaper();
+
+    wallpaperTimer = setInterval(
+      nextWallpaper,
+      delay * 1000
+    );
+
+    localStorage.setItem("wallpaperAutoStart", "true");
+
+  } catch (error) {
+
+    console.error("Wallpaper carousel error:", error);
+    alert("Could not load wallpaper media.");
+
+  }
+}
+
+/* =========================================
+   STOP WALLPAPER CAROUSEL
+========================================= */
+
+function stopWallpaperCarousel() {
+
+  clearInterval(wallpaperTimer);
+  wallpaperTimer = null;
+
+  const video = document.getElementById("wallpaperVideo");
+
+  video.pause();
+
+  localStorage.setItem("wallpaperAutoStart", "false");
+}
+
+/* =========================================
+   PAGE VISIBILITY OPTIMIZATION
+========================================= */
+
+document.addEventListener("visibilitychange", () => {
+
+  const video = document.getElementById("wallpaperVideo");
+
+  if (document.hidden) {
+
+    video.pause();
+
+  } else if (
+    currentWallpaperIsVideo &&
+    localStorage.getItem("wallpaperAutoStart") === "true"
+  ) {
+
+    video.muted = true;
+
+    video.play().catch(() => {});
+
+  }
+
+});
+
+/* =========================================
+   INITIALIZE AND RESTORE
+========================================= */
+
+document.addEventListener("DOMContentLoaded", async () => {
+
+  try {
+
+    await openMediaDB();
+
+    await refreshWallpaperMedia();
+
+    const shouldAutoStart =
+      localStorage.getItem("wallpaperAutoStart") === "true";
+
+    if (shouldAutoStart) {
+
+      setTimeout(() => {
+        startWallpaperCarousel();
+      }, 1200);
+
+    } else {
+
+      const wallpapers = await buildWallpaperPlaylist();
+
+      const index = parseInt(
+        localStorage.getItem("currentWallpaperIndex")
+      ) || 0;
+
+      if (wallpapers[index] && wallpapers[index].type === "image") {
+        displayWallpaper(wallpapers[index]);
+      }
+
+    }
+
+  } catch (error) {
+
+    console.error("Wallpaper initialization failed:", error);
+
+  }
+
+});
+</script>
+<script src="js/theme.js"></script>
+<script src="js/loader.js"></script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Live TV - Category</title>
+  <link rel="stylesheet" href="css/theme.css">
+<script src="js/loader.js"></script>
+  
+<style>
+
+
+body { font-family: Arial,sans-serif; background-color: var(--bg-color); color: var(--text-color); margin:0; padding:10px; }
+
+header {
+  background: #000;
+  padding: 10px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+}
+header h1 { color: var(--main-color); margin:0; font-size:24px; }
+
+/*=======category.live.tv======*/
+
+.channel-container { display:flex; flex-wrap:wrap; justify-content:center; margin-top:20px; }
+.channel { background: var(--card-bg); padding:10px; margin:10px; cursor:pointer; border-radius:8px; text-align:center; transition:0.3s; }
+.channel:hover { background: var(--card-hover); transform: scale(1.05); }
+.channel img { width:100px; height:100px; object-fit:cover; border-radius:8px; }
+.channel-name { margin-top:10px; font-size:14px; color:#fff; text-align:center; }
+.back-button { background-color: var(--button-bg); color: var(--button-text); border:none; padding:12px 24px; font-size:16px; font-weight:bold; border-radius:6px; cursor:pointer; margin-bottom:20px; transition:0.3s; }
+.back-button:hover { background-color:var(--button-bg-hover); transform:scale(1.03); }
+.locked-message { color: var(--main-color); font-size:2rem; margin-top:100px; font-weight:bold; text-align:center; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Live TV - Category</h1>
+  <button class="back-button" onclick="history.back()">Back to Categories</button>
+</header>
+
+<h2 id="categoryName" style="text-align:center;color:var(--text-color);margin-top:20px;"></h2>
+<input type="text" id="searchInput" placeholder="Search channels..." style="width:100%;padding:10px;margin-bottom:20px;border-radius:6px;border:none;font-size:16px;">
+<div class="channel-container" id="channels"></div>
+
+<script>
+const urlParams = new URLSearchParams(window.location.search);
+const category = urlParams.get("cat");
+document.getElementById("categoryName").textContent = category;
+
+const allCategories = JSON.parse(localStorage.getItem("channelsData") || "{}");
+let channels = allCategories[category] || [];
+const container = document.getElementById("channels");
+const searchInput = document.getElementById("searchInput");
+
+function renderChannels(filterText = "") {
+  container.innerHTML = "";
+  channels.forEach(ch => {
+    if (!ch.name.toLowerCase().includes(filterText.toLowerCase())) return;
+
+    const div = document.createElement("div");
+    div.className = "channel";
+
+    const link = document.createElement("a");
+    link.href = `player.html?url=${encodeURIComponent(ch.url)}&poster=${encodeURIComponent(ch.poster || "images/LIVE.png")}`;
+    link.style = "color:#fff;text-decoration:none;";
+
+    const img = document.createElement("img");
+    img.src = ch.poster || "images/LIVE.png";
+
+    const nameDiv = document.createElement("div");
+    nameDiv.className = "channel-name";
+    nameDiv.textContent = ch.name;
+
+    div.appendChild(img);
+    div.appendChild(nameDiv);
+    link.appendChild(div);
+    container.appendChild(link);
+  });
+}
+
+// Initial render
+renderChannels();
+
+// Filter on input
+searchInput.addEventListener("input", () => {
+  renderChannels(searchInput.value);
+});
+
+</script>
+<script src="js/theme.js"></script>
+</body>
+</html>

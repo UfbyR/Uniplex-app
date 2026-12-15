@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JAV</title>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/drawer.css">
+<link rel="stylesheet" href="css/effect.css">
+<link rel="stylesheet" href="css/nav.css">
+
+
+<script src="js/18res.js"></script>
+<script src="js/loader.js"></script>
+<style>
+  /* =========================
+   GLOBAL
+========================= */
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg-color);
+  color: var(--text-color);
+}
+
+/* =========================
+   GRID CONTAINER
+========================= */
+.movie-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 70px 12px 12px;
+  position: relative;
+}
+
+/* =========================
+   ROW (2 CARDS PER ROW)
+========================= */
+.movie-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+/* =========================
+   MOVIE CARD
+========================= */
+/* =========================
+   MOVIE CARD
+========================= */
+.movie-grid-card {
+  min-width: 120px;
+  height: 100%;
+  position: relative;
+  background: var(--card-bg);
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+.movie-grid-card img{
+  position: relative;
+  z-index: 1;
+  object-fit:cover;
+   object-position: right center; /* THIS MAKES RIGHT SIDE SHOW */
+}
+/* AFTER LAYER (hidden by default) */
+
+
+.movie-info {
+  position: relative;
+  z-index: 3;
+}
+
+/* HOVER EFFECT */
+.movie-grid-card:hover {
+  transform: scale(1.04);
+  background: var(--card-hover);
+}
+
+/* Show after background on hover */
+.movie-grid-card:hover::after {
+  opacity: 1;
+}
+
+/* =========================
+   CARD INFO OVERLAY
+========================= */
+.movie-info {
+  
+  padding: 8px;
+  
+}
+
+.movie-title {
+  font-size: 14px;
+  font-weight: bold;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.movie-genres {
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+/* =========================
+   PREVIEW OVERLAY (PER ROW)
+========================= */
+.row-preview-overlay {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  pointer-events: none;
+}
+
+/* PREVIEW VIDEO */
+.row-preview-overlay video {
+  width: 100%;
+  max-width: 340px;
+  height: 190px;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #000;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.85);
+}
+
+/* =========================
+   ACTIVE PREVIEW STATE
+========================= */
+.movie-row.preview-active .row-preview-overlay {
+  display: flex;
+}
+
+/* Hide only cards in same row */
+.movie-row.preview-active .movie-grid-card.hide-card {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* =========================
+   SMOOTH EXPERIENCE
+========================= */
+.movie-row.preview-active {
+  z-index: 50;
+}
+
+/* =========================
+   MOBILE SAFETY
+========================= */
+@media (max-width: 480px) {
+  .row-preview-overlay video {
+    max-width: 92%;
+    height: 170px;
+  }
+}
+
+</style>
+
+</head>
+
+<body>
+  <script>
+if (localStorage.getItem("javUnlocked") !== "true") {
+  document.documentElement.innerHTML = `
+    <body style="
+      margin:0;
+      height:100vh;
+      display:flex;
+      
+      
+      background:#000;
+      color:#fff;
+      font-family:Arial;
+    ">
+      <h1>Not Found</h1>
+    </body>
+  `;
+}
+</script>
+<div id="drawer" class="drawer">
+  <div class="drawer-header">
+<div class="drawer-profile">
+  <a href="profile.html">
+  <img id="drawerAvatar" class="drawer-avatar" src="">
+  </a>
+  <div class="drawer-info">
+    <div id="drawerName" class="drawer-name">Guest</div>
+    
+    <div class="drawer-status">
+      <span id="drawerDot" class="dot"></span>
+      <span id="drawerStatusText"></span>
+    </div>
+  </div>
+
+</div>
+  </div>
+
+<ul class="drawer-menu">
+  <li data-type="history" class="menu-item">
+    <img src="images/icons/History.svg" alt="History">
+    <span>History</span>
+  </li>
+  <li data-type="live-tv" class="menu-item">
+    <img src="images/icons/Tv.svg" alt="Live TV">
+    <span>Live Tv</span>
+  </li>
+
+  <li data-type="favorite" class="menu-item">
+    <img src="images/icons/Favorite.svg" alt="Favorite">
+    <span>Favorite</span>
+  </li>
+
+  <li data-type="actress" class="menu-item js-jav">
+    <img src="images/icons/Actress.svg" alt="Actress">
+    <span>Actresses</span>
+  </li>
+  <li data-type="networkvideos" class="menu-item js-jav">
+    <img src="images/icons/NetworkVideos.svg" alt="NetworkVideos">
+    <span>NetworkVideos</span>
+  </li>
+  <li data-type="setting" class="menu-item">
+    <img src="images/icons/Settings.svg" alt="Setting">
+    <span>Setting</span>
+  </li>
+  <li data-type="random-pick" class="menu-item">
+    <img src="images/icons/Random.svg" alt="Random Pick">
+    <span>Random Pick</span>
+  </li>
+
+  <li data-type="music" class="menu-item">
+    <img src="images/icons/Music.svg" alt="Music">
+    <span>Music</span>
+  </li>
+  <li data-type="more" class="menu-item">
+    <img src="images/icons/More.svg" alt="More">
+    <span>More</span>
+  </li>
+
+</ul>
+</div>
+
+<div class="overlay" id="overlay" onclick="toggleDrawer()"></div>
+<header class="topbar">
+  <div class="menu-btn" onclick="toggleDrawer()">☰</div>
+  <div class="logo">JAV</div>
+</header>
+
+
+<div id="movieGrid" class="movie-grid"></div>
+
+
+<nav class="bottom-nav">
+
+  <button class="nav-btn" data-type="home">
+    <img src="images/icons/Home.svg" alt="Home">
+    <span>Home</span>
+  </button>
+
+  <button class="nav-btn" data-type="movies">
+    <img src="images/icons/Movies.svg" alt="Movies">
+    <span>Movies</span>
+  </button>
+
+  <button class="nav-btn" data-type="series">
+    <img src="images/icons/Series.svg" alt="Series">
+    <span>Series</span>
+  </button>
+
+  <button class="nav-btn" data-type="search">
+    <img src="images/icons/Search.svg" alt="Search">
+    <span>Search</span>
+  </button>
+  <div class="js-jav">
+<button class="nav-btn" data-type="jav">
+  <img src="images/icons/Dark-Jav.png" alt="JAV">
+  <span>JAV</span>
+</button>
+
+<button class="nav-btn" data-type="aav">
+  <img src="images/icons/Dark-Aav.png" alt="AAV">
+  <span>AAV</span>
+</button>
+  </div>
+</nav>
+<script src="data/Data.js"></script>
+<script src="js/adult-catalog.js"></script>
+
+<script src="js/theme.js"></script>
+
+<script>
+(async function initJAVPage() {
+  const grid = document.getElementById('movieGrid');
+  if (localStorage.getItem('javUnlocked') !== 'true') { grid.innerHTML = '<h1>Not Found</h1>'; return; }
+  if (window.dataReady) await window.dataReady;
+  if (window.UniplexCatalog) await window.UniplexCatalog.ready();
+  const local = (window.movieArray || []).filter(m => m && m.type === 'jav' && !m.isRemote);
+  const remote = (window.movieArray || []).filter(m => m && m.isRemote && m.provider === 'apijav');
+  const all = [];
+  for (let i = 0; i < Math.max(local.length, remote.length); i++) {
+    if (local[i]) all.push(local[i]);
+    if (remote[i]) all.push(remote[i]);
+  }
+  let index = 0;
+  const batch = 20;
+  function escapeHTML(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function renderBatch() {
+    const end = Math.min(index + batch, all.length);
+    while (index < end) {
+      const row = document.createElement('div'); row.className = 'movie-row';
+      const rowItems = all.slice(index, Math.min(index + 2, end));
+      rowItems.forEach(movie => {
+        const card = document.createElement('div'); card.className = 'movie-grid-card';
+        card.dataset.movieTitle = movie.title || '';
+        card.dataset.link = movie.link || ('AVs.html?id=' + encodeURIComponent(movie.id));
+        card.dataset.remote = movie.isRemote ? 'true' : 'false';
+        const title = escapeHTML(movie.title || 'Untitled');
+        const poster = escapeHTML(movie.thumbnail || 'images/default-img.png');
+        const genres = escapeHTML((movie.genres || []).slice(0, 3).join(' • '));
+        card.innerHTML = `<img src="${poster}" alt="${title}" onerror="this.onerror=null;this.src='images/default-img.png'" style="width:100%;height:240px;border-radius:9px;object-fit:cover"><div class="movie-info"><div class="movie-title">${title}</div><div class="movie-genres">${genres}</div></div>`;
+        row.appendChild(card);
+      });
+      const overlay = document.createElement('div'); overlay.className = 'row-preview-overlay';
+      const video = document.createElement('video'); video.muted = true; video.loop = true; video.playsInline = true; video.preload = 'none';
+      overlay.appendChild(video); row.appendChild(overlay);
+      const cards = [...row.querySelectorAll('.movie-grid-card')];
+      let activeCard = null;
+      cards.forEach(card => card.addEventListener('click', e => {
+        e.preventDefault();
+        if (card.dataset.remote === 'true') { window.location.href = card.dataset.link; return; }
+        if (activeCard !== card) {
+          activeCard = card;
+          cards.forEach(other => { if (other !== card) other.classList.add('hide-card'); });
+          row.classList.add('preview-active');
+          const slug = card.dataset.movieTitle.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+          video.src = `https://fourhoi.com/${slug}/preview.mp4`;
+          video.load(); video.play().catch(() => {});
+        } else {
+          window.location.href = card.dataset.link;
+        }
+      }));
+      row.addEventListener('mouseleave', () => {
+        row.classList.remove('preview-active');
+        cards.forEach(card => card.classList.remove('hide-card'));
+        video.pause(); video.removeAttribute('src'); video.load(); activeCard = null;
+      });
+      grid.appendChild(row);
+      index += rowItems.length;
+    }
+  }
+  function escapeHTML(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  renderBatch();
+  let loading = false;
+  window.addEventListener('scroll', async () => {
+    if (loading || window.innerHeight + window.scrollY < document.body.offsetHeight - 350) return;
+    if (index >= all.length && window.UniplexCatalog) {
+      loading = true;
+      const more = await window.UniplexCatalog.loadMore('jav').catch(() => []);
+      if (more.length) { const known = new Set(all.map(x => x.id)); more.forEach(x => { if (!known.has(x.id) && (window.movieArray || []).some(item => item && item.id === x.id && item.isRemote)) all.push(x); }); }
+      loading = false;
+    }
+    renderBatch();
+  }, { passive: true });
+})();
+</script>
+<script src="js/navigation.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+  updateAdultNavVisibility();
+});
+</script>
+</body>
+</html>

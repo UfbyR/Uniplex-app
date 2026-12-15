@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brick Breaker</title>
+<link rel="stylesheet" href="style.css">
+    <script src="Data.js"></script>
+<script src="levels.js"></script> <!-- include levels system -->
+<style>
+  body { margin:0; overflow:hidden; background:#222; color:white; font-family:sans-serif; text-align:center;}
+  #gameArea { width:100vw; height:80vh; position:relative; margin:auto; background:#000; }
+  canvas { display:block; margin:0 auto; background:#000; }
+</style>
+</head>
+<body>
+<h1>Brick Breaker</h1>
+<div id="gameArea"></div>
+<button onclick="location.href='play.html'">← Back</button>
+
+<script>
+window.onload = function(){
+  const level = JSON.parse(localStorage.getItem('currentLevel'));
+  if(!level || level.mode!=='brick') return alert('No brick level selected.');
+
+  const container=document.getElementById('gameArea');
+  container.innerHTML='';
+  const canvas=document.createElement('canvas');
+  canvas.width = container.clientWidth;
+  canvas.height = container.clientHeight;
+  container.appendChild(canvas);
+  const ctx = canvas.getContext('2d');
+
+  const brickColor = level.brickColor || "#0095DD";
+  const ballColor = level.ballColor || "#FF5555";
+  const paddleColor = level.paddleColor || "#00FFAA";
+
+  // Ball & Paddle
+  let ballRadius = 10, x = canvas.width/2, y = canvas.height-30, dx = 3, dy = -3;
+  let paddleHeight = 15, paddleWidth = 100, paddleX = (canvas.width-paddleWidth)/2;
+  let rightPressed=false, leftPressed=false;
+
+  // Bricks
+  const brickCount = level.bricks || 20;
+  const brickRowCount = Math.ceil(Math.sqrt(brickCount));
+  const brickColumnCount = Math.ceil(brickCount / brickRowCount);
+  const brickWidth = canvas.width/brickColumnCount - 8;
+  const brickHeight = 25;
+  const brickPadding = 4;
+  let bricks = [];
+  for(let c=0;c<brickColumnCount;c++){
+    bricks[c]=[];
+    for(let r=0;r<brickRowCount;r++){
+      bricks[c][r]={x:0,y:0,status:1};
+    }
+  }
+
+  // Background image
+  const rewardImg = new Image();
+  rewardImg.src = level.image;
+
+  // Touch control
+  canvas.addEventListener('touchmove', e=>{
+    const touchX = e.touches[0].clientX - canvas.getBoundingClientRect().left;
+    paddleX = touchX - paddleWidth/2;
+    if(paddleX<0) paddleX=0;
+    if(paddleX+paddleWidth>canvas.width) paddleX=canvas.width-paddleWidth;
+    e.preventDefault();
+  });
+
+  function drawBackground(){
+    ctx.drawImage(rewardImg,0,0,canvas.width,canvas.height);
+    const totalBricks = brickRowCount * brickColumnCount;
+    const broken = bricks.flat().filter(b=>b.status===0).length;
+    const alpha = (broken < totalBricks) ? 0.6*(1-broken/totalBricks) : 0;
+    if(alpha>0){
+      ctx.fillStyle = `rgba(0,0,0,${alpha})`;
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+    }
+  }
+
+  function drawBricks(){
+    for(let c=0;c<brickColumnCount;c++){
+      for(let r=0;r<brickRowCount;r++){
+        if(bricks[c][r].status==1){
+          let brickX=c*(brickWidth+brickPadding)+brickPadding/2;
+          let brickY=r*(brickHeight+brickPadding)+brickPadding;
+          bricks[c][r].x = brickX;
+          bricks[c][r].y = brickY;
+          ctx.beginPath();
+          ctx.rect(brickX,brickY,brickWidth,brickHeight);
+          ctx.fillStyle = brickColor;
+          ctx.fill();
+          ctx.closePath();
+        }
+      }
+    }
+  }
+
+  function drawPaddle(){
+    ctx.beginPath();
+    ctx.rect(paddleX,canvas.height-paddleHeight-5,paddleWidth,paddleHeight);
+    ctx.fillStyle = paddleColor;
+    ctx.fill();
+    ctx.closePath();
+  }
+
+  function drawBall(){
+    ctx.beginPath();
+    ctx.arc(x,y,ballRadius,0,Math.PI*2);
+    ctx.fillStyle = ballColor;
+    ctx.fill();
+    ctx.closePath();
+  }
+
+  let completed=false;
+  function collisionDetection(){
+    let broken=0;
+    for(let c=0;c<brickColumnCount;c++){
+      for(let r=0;r<brickRowCount;r++){
+        const b=bricks[c][r];
+        if(b.status==1 && x>b.x && x<b.x+brickWidth && y>b.y && y<b.y+brickHeight){
+          dy=-dy;
+          b.status=0;
+        }
+        if(b.status==0) broken++;
+      }
+    }
+
+    if(broken===brickRowCount*brickColumnCount && !completed){
+      completed=true;
+      cancelAnimationFrame(animation);
+
+      // 🔑 Unlock next level
+      completeLevel(level.id);
+
+      alert("🎉 Congratulations! All bricks cleared!");
+      location.href='play.html';
+    }
+  }
+
+  let animation;
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    drawBackground();
+    drawBricks();
+    drawPaddle();
+    drawBall();
+    collisionDetection();
+
+    if(x+dx>canvas.width-ballRadius || x+dx<ballRadius) dx=-dx;
+    if(y+dy<ballRadius) dy=-dy;
+    else if(y+dy>canvas.height-ballRadius){
+      if(x>paddleX && x<paddleX+paddleWidth) dy=-dy;
+      else { cancelAnimationFrame(animation); alert("Game Over!"); return; }
+    }
+
+    x+=dx; y+=dy;
+    animation=requestAnimationFrame(draw);
+  }
+
+  animation=requestAnimationFrame(draw);
+};
+</script>
+</body>
+</html>

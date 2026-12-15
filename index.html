@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>UNIPLEX</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/drawer.css">
+<link rel="stylesheet" href="css/nav.css">
+<link rel="stylesheet" href="css/render.css">
+<script src="js/18res.js"></script>
+<script src="js/app.js"></script>
+<script src="js/render.js"></script>
+<script src="data/Data.js"></script>
+<script src="js/adult-catalog.js"></script>
+
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: 'Outfit', Arial, sans-serif;
+    background: var(--bg-color);
+    color: var(--text-color);
+    width: 100%;
+    overflow-x: hidden;
+  }
+
+  a {
+    text-decoration: none;
+    color: var(--text-color);
+  }
+
+  /* ======= MAIN ======= */
+  main {
+    padding-top: 68px;
+    padding-bottom: 90px;
+  }
+
+  /* ======= SECTIONS ======= */
+  .section {
+    margin: 6px 0 18px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 16px 6px;
+  }
+
+  .section-title {
+    font-family: 'Outfit', Arial, sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-color);
+    letter-spacing: 0.2px;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title::before {
+    content: "";
+    display: inline-block;
+    width: 3px;
+    height: 14px;
+    background: var(--main-color);
+    border-radius: 2px;
+    box-shadow: 0 0 8px rgba(var(--main-rgb), 0.5);
+  }
+
+  .section-see-all {
+    font-size: 12px;
+    color: var(--main-color);
+    opacity: 0.8;
+    font-weight: 500;
+  }
+
+  /* ======= LOADER ======= */
+  .loader {
+    text-align: center;
+    padding: 20px;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+
+  .hidden { display: none; }
+
+  /* ======= WELCOME CHIP ======= */
+  .hero-chip {
+    margin: 12px 16px 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--main-dim);
+    border: 1px solid rgba(var(--main-rgb), 0.2);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--main-color);
+    letter-spacing: 0.5px;
+  }
+
+  .hero-chip::before {
+    content: "●";
+    font-size: 8px;
+    animation: blink 1.5s ease infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+  }
+
+  @media (max-width: 600px) {
+    .card { min-width: 100px; height: 150px; }
+    .section-title { font-size: 13px; }
+    .logo { font-size: 20px; }
+  }
+</style>
+<script src="js/loader.js"></script>
+</head>
+
+<body class="dark-theme">
+
+<!-- ================= DRAWER ================= -->
+<div id="drawer" class="drawer">
+  <div class="drawer-header">
+    <div class="drawer-profile">
+      <a href="profile.html">
+        <img id="drawerAvatar" class="drawer-avatar" src="">
+      </a>
+      <div class="drawer-info">
+        <div id="drawerName" class="drawer-name">Guest</div>
+        <div class="drawer-status">
+          <span id="drawerDot" class="dot"></span>
+          <span id="drawerStatusText"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ul class="drawer-menu">
+    <li data-type="history" class="menu-item">
+      <img src="images/icons/History.svg" alt="History">
+      <span>History</span>
+    </li>
+    <li data-type="live-tv" class="menu-item">
+      <img src="images/icons/Tv.svg" alt="Live TV">
+      <span>Live TV</span>
+    </li>
+    <li data-type="favorite" class="menu-item">
+      <img src="images/icons/Favorite.svg" alt="Favorite">
+      <span>Favorites</span>
+    </li>
+    <li data-type="actress" class="menu-item js-jav">
+      <img src="images/icons/Actress.svg" alt="Actress">
+      <span>Actresses</span>
+    </li>
+      <li data-type="networkvideos" class="menu-item js-jav">
+    <img src="images/icons/NetworkVideos.svg" alt="NetworkVideos">
+    <span>NetworkVideos</span>
+  </li>
+    <li data-type="setting" class="menu-item">
+      <img src="images/icons/Settings.svg" alt="Setting">
+      <span>Settings</span>
+    </li>
+    <li data-type="random-pick" class="menu-item">
+      <img src="images/icons/Random.svg" alt="Random Pick">
+      <span>Random Pick</span>
+    </li>
+    <li data-type="music" class="menu-item">
+    <img src="images/icons/Music.svg" alt="Music">
+    <span>Music</span>
+  </li>
+  <li data-type="more" class="menu-item">
+      <img src="images/icons/More.svg" alt="More">
+      <span>More</span>
+    </li>
+  </ul>
+</div>
+
+<div class="overlay" id="overlay" onclick="toggleDrawer()"></div>
+
+<!-- ================= TOP BAR ================= -->
+<header class="topbar">
+  <div class="menu-btn" onclick="toggleDrawer()">☰</div>
+  <div class="logo"><a href="AOS.html">UNIPLEX</a></div>
+</header>
+
+<!-- ================= CONTENT ================= -->
+<main>
+
+  <div class="hero-chip">NOW STREAMING</div>
+
+  <!-- History -->
+  <section class="section">
+    <div class="section-header">
+      <h3 class="section-title">Continue Watching</h3>
+    </div>
+    <div class="card-row" id="continueRow"></div>
+  </section>
+
+  <!-- Recommended -->
+  <section class="section">
+    <div class="section-header">
+      <h3 class="section-title">Recommended</h3>
+    </div>
+    <div class="card-row" id="row1"></div>
+  </section>
+
+  <!-- Recommended JAV -->
+  <div class="jav-content">
+    <section class="section">
+      <div class="section-header">
+        <h3 class="section-title">Recommended JAV</h3>
+      </div>
+      <div class="card-row" id="row2"></div>
+    </section>
+  </div>
+
+  <!-- Trending JAV -->
+  <div class="jav-content">
+    <section class="section">
+      <div class="section-header">
+        <h3 class="section-title">Trending JAV</h3>
+      </div>
+      <div class="card-row" id="row3"></div>
+    </section>
+  </div>
+
+  <!-- Must Watch JAV -->
+  <div class="jav-content">
+    <section class="section">
+      <div class="section-header">
+        <h3 class="section-title">Must Watch JAV</h3>
+      </div>
+      <div class="card-row" id="row4"></div>
+    </section>
+  </div>
+
+  <!-- New JAV -->
+  <div class="jav-content">
+    <a href="new-added.html?id=JAV">
+      <section class="section">
+        <div class="section-header">
+          <h3 class="section-title">New JAV</h3>
+          <span class="section-see-all">See all →</span>
+        </div>
+        <div class="card-row" id="jav-container"></div>
+      </section>
+    </a>
+  </div>
+
+  <!-- Featured -->
+  <section class="section">
+    <div class="section-header">
+      <h3 class="section-title">Featured</h3>
+    </div>
+    <div class="card-row" id="row5"></div>
+  </section>
+
+  <!-- Trending -->
+  <section class="section">
+    <div class="section-header">
+      <h3 class="section-title">Trending</h3>
+    </div>
+    <div class="card-row" id="row6"></div>
+  </section>
+
+  <!-- Most Viewed -->
+  <section class="section">
+    <div class="section-header">
+      <h3 class="section-title">Most Viewed</h3>
+    </div>
+    <div class="card-row" id="row7"></div>
+  </section>
+
+  <!-- New AAV -->
+  <div class="jav-content">
+    <a href="new-added.html?id=AAV">
+      <section class="section">
+        <div class="section-header">
+          <h3 class="section-title">New AAV</h3>
+          <span class="section-see-all">See all →</span>
+        </div>
+        <div class="card-row" id="aav-container"></div>
+      </section>
+    </a>
+  </div>
+
+  <!-- AAV -->
+  <div class="jav-content">
+    <section class="section">
+      <div class="section-header">
+        <h3 class="section-title">AAV</h3>
+      </div>
+      <div class="card-row" id="row8"></div>
+    </section>
+  </div>
+
+  <!-- Trending AAV -->
+  <div class="jav-content">
+    <section class="section">
+      <div class="section-header">
+        <h3 class="section-title">Trending AAV</h3>
+      </div>
+      <div class="card-row" id="row9"></div>
+    </section>
+  </div>
+
+</main>
+
+<!-- ================= BOTTOM NAV ================= -->
+<nav class="bottom-nav">
+  <button class="nav-btn" data-type="home">
+    <img src="images/icons/Home.svg" alt="Home">
+    <span>Home</span>
+  </button>
+  <button class="nav-btn" data-type="movies">
+    <img src="images/icons/Movies.svg" alt="Movies">
+    <span>Movies</span>
+  </button>
+  <button class="nav-btn" data-type="series">
+    <img src="images/icons/Series.svg" alt="Series">
+    <span>Series</span>
+  </button>
+  <button class="nav-btn" data-type="search">
+    <img src="images/icons/Search.svg" alt="Search">
+    <span>Search</span>
+  </button>
+  <div class="js-jav">
+    <button class="nav-btn" data-type="jav">
+      <img src="images/icons/Dark-Jav.png" alt="JAV">
+      <span>JAV</span>
+    </button>
+    <button class="nav-btn" data-type="aav">
+      <img src="images/icons/Dark-Aav.png" alt="AAV">
+      <span>AAV</span>
+    </button>
+  </div>
+</nav>
+
+<script src="js/theme.js"></script>
+<script>
+  function getLatestByType(type, limit = 20) {
+    if (!window.movieArray) return [];
+    const items = window.movieArray.filter(m => m && m.type === type);
+    const local = items.filter(m => !m.isRemote).slice(-Math.ceil(limit / 2)).reverse();
+    const remote = items.filter(m => m.isRemote).slice(0, Math.floor(limit / 2));
+    const mixed = [];
+    for (let i = 0; i < Math.max(local.length, remote.length); i++) {
+      if (remote[i]) mixed.push(remote[i]);
+      if (local[i]) mixed.push(local[i]);
+    }
+    return mixed.slice(0, limit);
+  }
+
+  function renderJAV() {
+    const container = document.getElementById("jav-container");
+    container.innerHTML = "";
+    const list = getLatestByType("jav", 20);
+    list.forEach(item => {
+      renderCard(item, { mode: "compact", useAnchor: true, showInfo: false, container });
+    });
+  }
+
+  function renderAAV() {
+    const container = document.getElementById("aav-container");
+    container.innerHTML = "";
+    const list = getLatestByType("aav", 20);
+    list.forEach(item => {
+      renderCard(item, { mode: "compact", useAnchor: true, showInfo: false, container });
+    });
+  }
+
+  Promise.all([window.dataReady || Promise.resolve(), window.UniplexCatalog ? window.UniplexCatalog.ready() : Promise.resolve()]).then(initPage);
+
+  function initPage() {
+    renderJAV();
+    renderAAV();
+  }
+</script>
+
+<script src="js/navigation.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    updateAdultNavVisibility();
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en" class="dark-theme">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>History</title>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/nav.css">
+<link rel="stylesheet" href="css/drawer.css">
+<link rel="stylesheet" href="css/render.css">
+<script src="js/18res.js"></script>
+<script src="js/loader.js"></script>
+
+<style>
+/* ================= THEME ================= */
+
+/* ================= BASE ================= */
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  overflow-x: hidden;
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: var(--bg-color);
+  color: var(--text-color);
+}
+a {
+  text-decoration:none;
+  color:var(--text-color);
+}
+/* ================= HEADER ================= */
+.history-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+  padding: 15px;
+}
+.card {
+  flex-direction: column;
+}
+.remove-btn {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  background: transparent;
+  border: none;
+  color: red;
+  font-size: 16px;
+  cursor: pointer;
+  z-index:4;
+}
+/* ================= BUTTON ================= */
+.clear-btn {
+  margin: 10px 15px;
+  padding: 8px 14px;
+  background: var(--button-bg);
+  color: var(--button-text);
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.clear-btn:hover {
+  background: var(--button-bg-hover);
+}
+
+/* ================= GRID ================= */
+
+/* ================= EMPTY ================= */
+.empty {
+  text-align: center;
+  margin-top: 50px;
+  opacity: 0.7;
+}
+.progress-bar {
+  height: 4px;
+  background: #333;
+  margin: 5px 0;
+}
+
+.progress-bar div {
+  height: 100%;
+  background: red;
+}
+
+.remove-btn {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  background: transparent;
+  border: none;
+  color: red;
+  font-size: 16px;
+  cursor: pointer;
+}
+@media (max-width: 600px) {
+  .logo {
+    font-size: 26px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  }
+
+  .preview-video,
+  .poster {
+    height: 200px;
+  }
+}
+</style>
+
+<script src="js/render.js"></script>
+</head>
+
+<body>
+<div id="drawer" class="drawer">
+  <div class="drawer-header">
+<div class="drawer-profile">
+  <a href="profile.html">
+  <img id="drawerAvatar" class="drawer-avatar" src="">
+  </a>
+  <div class="drawer-info">
+    <div id="drawerName" class="drawer-name">Guest</div>
+    
+    <div class="drawer-status">
+      <span id="drawerDot" class="dot"></span>
+      <span id="drawerStatusText"></span>
+    </div>
+  </div>
+
+</div>
+  </div>
+
+<ul class="drawer-menu">
+  <li data-type="history" class="menu-item">
+    <img src="images/icons/History.svg" alt="History">
+    <span>History</span>
+  </li>
+  <li data-type="live-tv" class="menu-item">
+    <img src="images/icons/Tv.svg" alt="Live TV">
+    <span>Live Tv</span>
+  </li>
+
+  <li data-type="favorite" class="menu-item">
+    <img src="images/icons/Favorite.svg" alt="Favorite">
+    <span>Favorite</span>
+  </li>
+
+  <li data-type="actress" class="menu-item js-jav">
+    <img src="images/icons/Actress.svg" alt="Actress">
+    <span>Actresses</span>
+  </li>
+  <li data-type="networkvideos" class="menu-item js-jav">
+    <img src="images/icons/NetworkVideos.svg" alt="NetworkVideos">
+    <span>NetworkVideos</span>
+  </li>
+  <li data-type="setting" class="menu-item">
+    <img src="images/icons/Settings.svg" alt="Setting">
+    <span>Setting</span>
+  </li>
+  <li data-type="random-pick" class="menu-item">
+    <img src="images/icons/Random.svg" alt="Random Pick">
+    <span>Random Pick</span>
+  </li>
+
+  <li data-type="music" class="menu-item">
+    <img src="images/icons/Music.svg" alt="Music">
+    <span>Music</span>
+  </li>
+  <li data-type="more" class="menu-item">
+    <img src="images/icons/More.svg" alt="More">
+    <span>More</span>
+  </li>
+
+</ul>
+</div>
+<div class="overlay" id="overlay" onclick="toggleDrawer()"></div>
+<header class="topbar">
+  <div class="menu-btn" onclick="toggleDrawer()">☰</div>
+  <div class="logo">History</div>
+</header>
+
+<main>
+<input id="historySearch" placeholder="Search history..." style="margin:10px; padding:8px; width:90%;">
+<button class="clear-btn" onclick="clearHistory()">Clear History</button>
+
+<div id="historyList" class="history-grid"></div>
+
+<div id="emptyMsg" class="empty" style="display:none;">
+  No history found
+</div>
+</main>
+<nav class="bottom-nav">
+
+<button class="nav-btn" data-type="home">
+    <img src="images/icons/Home.svg" alt="Home">
+    <span>Home</span>
+  </button>
+
+  <button class="nav-btn" data-type="movies">
+    <img src="images/icons/Movies.svg" alt="Movies">
+    <span>Movies</span>
+  </button>
+
+  <button class="nav-btn" data-type="series">
+    <img src="images/icons/Series.svg" alt="Series">
+    <span>Series</span>
+  </button>
+
+  <button class="nav-btn" data-type="search">
+    <img src="images/icons/Search.svg" alt="Search">
+    <span>Search</span>
+  </button>
+  <div class="js-jav">
+<button class="nav-btn" data-type="jav">
+  <img src="images/icons/Dark-Jav.png" alt="JAV">
+  <span>JAV</span>
+</button>
+
+<button class="nav-btn" data-type="aav">
+  <img src="images/icons/Dark-Aav.png" alt="AAV">
+  <span>AAV</span>
+</button>
+  </div>
+</nav>
+<script src="data/Data.js"></script>
+<script src="js/adult-catalog.js"></script>
+<script src="js/theme.js"></script>
+<script>
+function isJAVUnlocked() {
+  return localStorage.getItem("javUnlocked") === "true";
+}
+const BLOCKED_TYPES = ["jav", "aav"];
+/* ================= FILTER LOCKED ================= */
+function filterLockedContent(list) {
+  if (isJAVUnlocked()) return list;
+
+  return list.filter(item =>
+  !BLOCKED_TYPES.includes(item.type) && item.type !== "actress"
+);
+}
+
+/* ================= CLEAN OLD HISTORY ================= */
+function cleanOldHistory(list) {
+  const MAX_DAYS = 14;
+  const limit = MAX_DAYS * 86400000;
+
+  return list.filter(item => {
+    const time = item.updated || 0;
+    return (Date.now() - time) < limit;
+  });
+}
+
+/* ================= SAFE STORAGE PARSE ================= */
+function getHistory() {
+  try {
+    return JSON.parse(localStorage.getItem("continueWatching")) || [];
+  } catch (e) {
+    return [];
+  }
+}
+
+/* ================= LOAD HISTORY ================= */
+function loadHistoryPage() {
+  const container = document.getElementById("historyList");
+
+  let list = getHistory();
+  list = filterLockedContent(list);
+  list = cleanOldHistory(list);
+
+  list.sort((a, b) => (b.updated || 0) - (a.updated || 0));
+
+  container.innerHTML = "";
+
+  list.forEach(item => {
+    renderCard(
+      {
+        id: item.id,
+        type: item.type,
+        title: item.title || item.name || "Untitled",
+        thumbnail: item.thumbnail,
+        link: getSafeLink(item)
+      },
+      {
+        useAnchor: true,
+        clickable: true,
+        showInfo: true,
+        showProgress: true,
+        showRemove: true,
+        container: container,
+        onRemove: () => removeItem(item.id)
+      }
+    );
+  });
+}
+function getSafeLink(item) {
+  if (item.link && item.link.trim() !== "") return item.link;
+
+  switch (item.type) {
+    case "jav":
+      return `AVs.html?id=${item.id}`;
+
+    case "aav":
+      return `AAs.html?id=${item.id}`;
+
+    case "movie":
+      return `Movie.html?id=${item.id}`;
+
+    case "series":
+      return `Series.html?id=${item.id}`;
+
+    case "actress":
+      return `Actresses.html?id=${item.id}`;
+
+    default:
+      return `index.html`;
+  }
+}
+/* ================= REMOVE ITEM ================= */
+function removeItem(id) {
+  let list = getHistory();
+
+  list = list.filter(i => i.id !== id);
+
+  localStorage.setItem("continueWatching", JSON.stringify(list));
+
+  if (window.UniplexCatalog) window.UniplexCatalog.ready().then(loadHistoryPage);
+else if (window.dataReady) window.dataReady.then(loadHistoryPage);
+else loadHistoryPage();
+}
+
+/* ================= CLEAR ALL ================= */
+function clearHistory() {
+  localStorage.removeItem("continueWatching");
+  loadHistoryPage();
+}
+
+/* ================= SEARCH ================= */
+document.addEventListener("DOMContentLoaded", async () => {
+  if (window.UniplexCatalog) await window.UniplexCatalog.ready();
+  else if (window.dataReady) await window.dataReady;
+  loadHistoryPage();
+
+  const search = document.getElementById("historySearch");
+
+  if (search) {
+    search.addEventListener("input", (e) => {
+      const value = e.target.value.toLowerCase();
+      const cards = document.querySelectorAll(".card");
+
+      cards.forEach(card => {
+        const text = card.innerText.toLowerCase();
+        card.style.display = text.includes(value) ? "block" : "none";
+      });
+    });
+  }
+
+  /* ================= SYNC ================= */
+  window.addEventListener("storage", (e) => {
+    if (e.key === "continueWatching") {
+      loadHistoryPage();
+    }
+  });
+
+  window.addEventListener("historyUpdated", loadHistoryPage);
+});
+</script>
+
+<script src="js/navigation.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+  updateAdultNavVisibility();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AAV</title>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/drawer.css">
+<link rel="stylesheet" href="css/nav.css">
+<link rel="stylesheet" href="css/render.css">
+<script src="js/18res.js"></script>
+<script src="js/loader.js"></script>
+<link rel="stylesheet" href="css/page.css">
+</head>
+
+<body>
+    <script>
+if (localStorage.getItem("javUnlocked") !== "true") {
+  document.documentElement.innerHTML = `
+    <body style="
+      margin:0;
+      height:100vh;
+      display:flex;
+      
+      
+      background:#000;
+      color:#fff;
+      font-family:Arial;
+    ">
+      <h1>Not Found</h1>
+    </body>
+  `;
+}
+</script>
+<div id="drawer" class="drawer">
+  <div class="drawer-header">
+<div class="drawer-profile">
+  <a href="profile.html">
+  <img id="drawerAvatar" class="drawer-avatar" src="">
+  </a>
+  <div class="drawer-info">
+    <div id="drawerName" class="drawer-name">Guest</div>
+    
+    <div class="drawer-status">
+      <span id="drawerDot" class="dot"></span>
+      <span id="drawerStatusText"></span>
+    </div>
+  </div>
+
+</div>
+  </div>
+
+<ul class="drawer-menu">
+  <li data-type="history" class="menu-item">
+    <img src="images/icons/History.svg" alt="History">
+    <span>History</span>
+  </li>
+  <li data-type="live-tv" class="menu-item">
+    <img src="images/icons/Tv.svg" alt="Live TV">
+    <span>Live Tv</span>
+  </li>
+
+  <li data-type="favorite" class="menu-item">
+    <img src="images/icons/Favorite.svg" alt="Favorite">
+    <span>Favorite</span>
+  </li>
+
+  <li data-type="actress" class="menu-item js-jav">
+    <img src="images/icons/Actress.svg" alt="Actress">
+    <span>Actresses</span>
+  </li>
+  <li data-type="networkvideos" class="menu-item js-jav">
+    <img src="images/icons/NetworkVideos.svg" alt="NetworkVideos">
+    <span>NetworkVideos</span>
+  </li>
+
+  <li data-type="setting" class="menu-item">
+    <img src="images/icons/Settings.svg" alt="Setting">
+    <span>Setting</span>
+  </li>
+  <li data-type="random-pick" class="menu-item">
+    <img src="images/icons/Random.svg" alt="Random Pick">
+    <span>Random Pick</span>
+  </li>
+
+  <li data-type="music" class="menu-item">
+    <img src="images/icons/Music.svg" alt="Music">
+    <span>Music</span>
+  </li>
+  <li data-type="more" class="menu-item">
+    <img src="images/icons/More.svg" alt="More">
+    <span>More</span>
+  </li>
+
+</ul>
+</div>
+
+<div class="overlay" id="overlay" onclick="toggleDrawer()"></div>
+<header class="topbar">
+  <div class="menu-btn" onclick="toggleDrawer()">☰</div>
+  <div class="logo">AAV</div>
+</header>
+
+
+<div id="grid" class="grid"></div>
+
+
+<nav class="bottom-nav">
+
+  <button class="nav-btn" data-type="home">
+    <img src="images/icons/Home.svg" alt="Home">
+    <span>Home</span>
+  </button>
+
+  <button class="nav-btn" data-type="movies">
+    <img src="images/icons/Movies.svg" alt="Movies">
+    <span>Movies</span>
+  </button>
+
+  <button class="nav-btn" data-type="series">
+    <img src="images/icons/Series.svg" alt="Series">
+    <span>Series</span>
+  </button>
+
+  <button class="nav-btn" data-type="search">
+    <img src="images/icons/Search.svg" alt="Search">
+    <span>Search</span>
+  </button>
+  <div class="js-jav">
+<button class="nav-btn" data-type="jav">
+  <img src="images/icons/Dark-Jav.png" alt="JAV">
+  <span>JAV</span>
+</button>
+
+<button class="nav-btn" data-type="aav">
+  <img src="images/icons/Dark-Aav.png" alt="AAV">
+  <span>AAV</span>
+</button>
+  </div>
+</nav>
+<script src="js/theme.js"></script>
+<script src="js/render.js"></script>
+<script src="data/Data.js"></script>
+<script src="js/adult-catalog.js"></script>
+
+<script>
+(async function initAAVPage() {
+  const grid = document.getElementById('grid');
+  if (localStorage.getItem('javUnlocked') !== 'true') { grid.innerHTML = '<h1>Not Found</h1>'; return; }
+  if (window.dataReady) await window.dataReady;
+  if (window.UniplexCatalog) await window.UniplexCatalog.ready();
+  const local = (window.movieArray || []).filter(m => m && m.type === 'aav' && !m.isRemote);
+  const remote = (window.movieArray || []).filter(m => m && m.isRemote && m.provider === 'adultembed');
+  const all = [];
+  for (let i = 0; i < Math.max(local.length, remote.length); i++) {
+    if (local[i]) all.push(local[i]);
+    if (remote[i]) all.push(remote[i]);
+  }
+  let index = 0, loading = false;
+  function renderBatch() {
+    const end = Math.min(index + 20, all.length);
+    for (; index < end; index++) renderCard(all[index], { mode: 'grid', showInfo: true, showGenres: true, container: grid });
+  }
+  renderBatch();
+  window.addEventListener('scroll', async () => {
+    if (loading || window.innerHeight + window.scrollY < document.body.offsetHeight - 350) return;
+    if (index >= all.length && window.UniplexCatalog) {
+      loading = true;
+      const more = await window.UniplexCatalog.loadMore('aav').catch(() => []);
+      if (more.length) { const known = new Set(all.map(x => x.id)); more.forEach(x => { if (!known.has(x.id) && (window.movieArray || []).some(item => item && item.id === x.id && item.isRemote)) all.push(x); }); }
+      loading = false;
+    }
+    renderBatch();
+  }, { passive: true });
+})();
+</script>
+<script src="js/navigation.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+  updateAdultNavVisibility();
+});
+</script>
+</body>
+</html>

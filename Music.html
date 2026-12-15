@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111111">
+<title>Music • UNIPLEX</title>
+
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/drawer.css">
+<link rel="stylesheet" href="css/nav.css">
+<link rel="stylesheet" href="css/music.css">
+</head>
+
+<body>
+
+<!-- ================= DRAWER ================= -->
+<div id="drawer" class="drawer">
+  <div class="drawer-header">
+    <div class="drawer-profile">
+      <a href="profile.html">
+        <img id="drawerAvatar" class="drawer-avatar" src="" alt="Profile">
+      </a>
+      <div class="drawer-info">
+        <div id="drawerName" class="drawer-name">Guest</div>
+        <div class="drawer-status">
+          <span id="drawerDot" class="dot"></span>
+          <span id="drawerStatusText"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ul class="drawer-menu">
+    <li data-type="history" class="menu-item">
+      <img src="images/icons/History.svg" alt="History"><span>History</span>
+    </li>
+    <li data-type="live-tv" class="menu-item">
+      <img src="images/icons/Tv.svg" alt="Live TV"><span>Live TV</span>
+    </li>
+    <li data-type="favorite" class="menu-item">
+      <img src="images/icons/Favorite.svg" alt="Favorites"><span>Favorites</span>
+    </li>
+    <li data-type="actress" class="menu-item js-jav">
+      <img src="images/icons/Actress.svg" alt="Actresses"><span>Actresses</span>
+    </li>
+      <li data-type="networkvideos" class="menu-item js-jav">
+    <img src="images/icons/NetworkVideos.svg" alt="NetworkVideos">
+    <span>NetworkVideos</span>
+  </li>
+    <li data-type="setting" class="menu-item">
+      <img src="images/icons/Settings.svg" alt="Settings"><span>Settings</span>
+    </li>
+    <li data-type="random-pick" class="menu-item">
+      <img src="images/icons/Random.svg" alt="Random Pick"><span>Random Pick</span>
+    </li>
+    <li data-type="music" class="menu-item">
+      <img src="images/icons/Music.svg" alt="Music"><span>Music</span>
+    </li>
+    <li data-type="more" class="menu-item">
+      <img src="images/icons/More.svg" alt="More"><span>More</span>
+    </li>
+  </ul>
+</div>
+
+<div class="overlay" id="overlay"></div>
+
+<!-- ================= TOP BAR ================= -->
+<header class="topbar">
+  <div class="menu-btn" onclick="toggleDrawer()">☰</div>
+  <div class="logo">UNIPLEX</div>
+</header>
+
+<!-- ================= MUSIC ================= -->
+<main class="music-page">
+  <header class="music-header">
+    <div>
+      <span class="eyebrow">UNIPLEX AUDIO</span>
+      <h1>Music</h1>
+      <p>Discover open music from Audius.</p>
+    </div>
+    <button class="icon-btn" id="refreshBtn" aria-label="Refresh">↻</button>
+  </header>
+
+  <section class="search-panel">
+    <form id="searchForm" class="search-box">
+      <span>⌕</span>
+      <input id="searchInput" autocomplete="off" placeholder="Search songs, artists..." aria-label="Search music">
+      <button type="submit">Search</button>
+    </form>
+
+    <div class="chips" id="genreChips">
+      <button class="chip active" data-genre="">For You</button>
+      <button class="chip" data-genre="Electronic">Electronic</button>
+      <button class="chip" data-genre="Hip-Hop/Rap">Hip-Hop</button>
+      <button class="chip" data-genre="Pop">Pop</button>
+      <button class="chip" data-genre="R&B">R&B</button>
+      <button class="chip" data-genre="Rock">Rock</button>
+      <button class="chip" data-genre="House">House</button>
+      <button class="chip" data-genre="Ambient">Ambient</button>
+    </div>
+  </section>
+
+  <section class="section-head">
+    <div>
+      <h2 id="sectionTitle">Trending</h2>
+      <span id="resultInfo">Loading music…</span>
+    </div>
+  </section>
+
+  <section id="status" class="status" hidden></section>
+  <section id="trackGrid" class="track-grid" aria-live="polite"></section>
+  <button id="loadMoreBtn" class="load-more" hidden>Load more</button>
+</main>
+
+<!-- ================= MINI PLAYER ================= -->
+<div id="miniPlayer" class="mini-player" hidden>
+  <img id="miniArt" src="" alt="">
+  <div class="mini-info">
+    <strong id="miniTitle">Nothing playing</strong>
+    <span id="miniArtist"></span>
+    <div class="mini-progress"><i id="miniProgress"></i></div>
+  </div>
+  <button id="miniPrev" class="player-btn" aria-label="Previous">⏮</button>
+  <button id="miniPlay" class="player-btn main" aria-label="Play/Pause">▶</button>
+  <button id="miniNext" class="player-btn" aria-label="Next">⏭</button>
+  <button id="openPlayer" class="player-btn" aria-label="Open player">⌃</button>
+</div>
+
+<!-- ================= FULL PLAYER ================= -->
+<div id="playerSheet" class="player-sheet" aria-hidden="true">
+  <div class="sheet-backdrop" id="closePlayer"></div>
+
+  <section class="player-card">
+    <div class="grabber"></div>
+    <button id="closePlayerBtn" class="close-player" aria-label="Close">×</button>
+
+    <img id="playerArt" class="player-art" src="" alt="">
+
+    <div class="player-meta">
+      <span id="playerGenre">AUDIUS</span>
+      <h2 id="playerTitle">Nothing playing</h2>
+      <p id="playerArtist"></p>
+    </div>
+
+    <input id="seekBar" class="seek" type="range" min="0" max="100" value="0" step="0.1">
+
+    <div class="time-row">
+      <span id="currentTime">0:00</span>
+      <span id="totalTime">0:00</span>
+    </div>
+
+    <div class="big-controls">
+      <button id="sheetPrev" aria-label="Previous">⏮</button>
+      <button id="sheetPlay" class="sheet-play" aria-label="Play/Pause">▶</button>
+      <button id="sheetNext" aria-label="Next">⏭</button>
+    </div>
+
+    <div class="player-actions">
+      <button id="favBtn">♡ Favorite</button>
+      <button id="openAudiusBtn">Open on Audius ↗</button>
+    </div>
+  </section>
+</div>
+
+<audio id="audio" preload="none"></audio>
+
+<!-- ================= BOTTOM NAV ================= -->
+<nav class="bottom-nav">
+  <button class="nav-btn" data-type="home">
+    <img src="images/icons/Home.svg" alt="Home"><span>Home</span>
+  </button>
+  <button class="nav-btn" data-type="movies">
+    <img src="images/icons/Movies.svg" alt="Movies"><span>Movies</span>
+  </button>
+  <button class="nav-btn" data-type="series">
+    <img src="images/icons/Series.svg" alt="Series"><span>Series</span>
+  </button>
+  <button class="nav-btn" data-type="search">
+    <img src="images/icons/Search.svg" alt="Search"><span>Search</span>
+  </button>
+  <button class="nav-btn" data-type="more">
+    <img src="images/icons/More.svg" alt="More"><span>More</span>
+  </button>
+</nav>
+
+<script src="js/navigation.js"></script>
+<script src="js/music.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title id="page-title">Loading...</title>
+  <link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/pages.css">
+
+<script src="js/loader.js"></script>
+</head>
+<body>
+  <img id="series-thumbnail" alt="Series Poster" style="display:none" />
+
+<div id="banner-container">
+    <img id="banner" alt="Movie Banner">
+    <div id="trailerBox"></div>
+  </div>
+
+  <div id="series-details">
+  <div class="title-row">
+  <h1 id="title">Loading...</h1>
+  <button id="favBtn" onclick="handleFavClick()" class="fav-btn">
+    <svg class="heart-icon" viewBox="0 0 24 24">
+    <path d="M12 21s-7-4.6-9.5-9C.5 8.2 3 5 6.5 5c2 0 3.5 1 4.5 2
+             1-1 2.5-2 4.5-2C20 5 22.5 8.2 21.5 12
+             19 16.4 12 21 12 21z"/>
+  </svg>
+  </button>
+  </div>
+    <p id="description"></p>
+    <button id="back-button" onclick="history.back()">Back</button>
+
+    <div class="custom-select-wrapper">
+      <div class="custom-select" id="season-display" data-season="">Select Season</div>
+      <div class="custom-options" id="season-options"></div>
+    </div>
+
+    <div class="custom-select-wrapper">
+      <div class="custom-select" id="episode-display" data-episode="">Select Episode</div>
+      <div class="custom-options" id="episode-options"></div>
+    </div>
+
+
+      <button id="watch-now" class="openPopupBtn btn" data-popup="popup1">Watch Now</button>
+
+
+<button id="toggleDescBtn" class="btn" style="margin-top:10px; display:none;">
+  Show more
+</button>
+    <button class="download-btn" id="download-btn">Download</button>
+  </div>
+
+<div class="popupOverlay" id="popup1">
+  <div class="popupContent">
+    <div class="popupHeader">
+    <button class="closePopupBtn" onclick="location.reload()">X</button>
+        <button class="closePopupBtn">→</button>
+    </div>
+    <div class="popupBody">
+    <div id="iframeContainer"></div>
+  </div>
+</div>
+  </div>
+
+  <div id="acast"><h2>Cast</h2></div>
+  <div id="actors"></div>
+
+  <h2>Similar Series</h2>
+  <div id="recommended"></div>
+
+  <script src="data/SeriesIframe.js"></script>
+  <script src="data/Data.js"></script>
+  <script>
+    const div = document.getElementById ("acast");
+    div.onclick = function () {
+      location.href= `cast.html?id=${seriesId}`
+    }
+  </script>
+  <script>
+document.addEventListener("DOMContentLoaded", () => {
+  const desc = document.getElementById("description");
+  const btn = document.getElementById("toggleDescBtn");
+
+  if (!desc || !btn) return;
+
+  // Wait until description text is injected
+  setTimeout(() => {
+    if (desc.textContent.trim().length > 120) {
+      desc.classList.add("clamped");
+      btn.style.display = "inline-block";
+    }
+  }, 100);
+
+  btn.addEventListener("click", () => {
+    const isClamped = desc.classList.toggle("clamped");
+    btn.textContent = isClamped ? "Show more" : "Show less";
+  });
+});
+</script>
+<script>
+  let trailerKey = null;
+
+function loadTrailer(tmdbId, seasonNum = null) {
+
+  // If season selected → use season trailer
+  if (seasonNum) {
+    fetch(`https://api.themoviedb.org/3/tv/${tmdbId}/season/${seasonNum}/videos?api_key=${API_KEY}`)
+      .then(res => res.json())
+      .then(data => {
+
+        const trailer = data.results.find(v =>
+          v.site === "YouTube" &&
+          (v.type === "Trailer" || v.type === "Teaser")
+        );
+
+        if (trailer) {
+          trailerKey = trailer.key;
+          console.log(`Season ${seasonNum} trailer:`, trailerKey);
+        } else {
+          console.log("No season trailer → fallback to main");
+          loadTrailer(tmdbId); // fallback
+        }
+
+      });
+
+    return;
+  }
+
+  // Default → series trailer
+  fetch(`https://api.themoviedb.org/3/tv/${tmdbId}/videos?api_key=${API_KEY}`)
+    .then(res => res.json())
+    .then(data => {
+
+      const trailer = data.results.find(v =>
+        v.site === "YouTube" &&
+        (v.type === "Trailer" || v.type === "Teaser")
+      );
+
+      if (trailer) {
+        trailerKey = trailer.key;
+        console.log("Series trailer:", trailerKey);
+      } else {
+        console.log("No series trailer");
+      }
+
+    });
+}
+</script>
+<script>
+const banner = document.getElementById("banner");
+const trailerBox = document.getElementById("trailerBox");
+
+banner.addEventListener("click", () => {
+
+  if (!trailerKey) {
+    alert("Trailer not available");
+    return;
+  }
+
+  trailerBox.style.display = "block";
+  banner.style.display = "none";
+
+  trailerBox.innerHTML = `
+  <iframe
+    width="100%"
+    height="100%"
+    src="https://www.youtube.com/embed/${trailerKey}?autoplay=1&mute=0&rel=0&origin=https://www.youtube.com"
+    frameborder="0"
+    allow="autoplay; encrypted-media"
+    allowfullscreen>
+  </iframe>
+`;
+
+  setTimeout(() => {
+    trailerBox.innerHTML = "";
+    trailerBox.style.display = "none";
+    banner.style.display = "block";
+  }, 180000);
+});
+</script>
+<script>
+const API_KEY = "f158e281879a60794ba358e410b705f1";
+const urlParams = new URLSearchParams(window.location.search);
+const DEFAULT_POSTER = "images/default-img.png";
+const seriesId = urlParams.get("id");
+
+if (!seriesId || !movieData[seriesId] || movieData[seriesId].type !== "series") {
+  document.body.innerHTML = "<h1>Series not found</h1>";
+} else {
+  const series = movieData[seriesId];
+  window.currentId = seriesId;
+window.currentType = "series";
+window.currentTitle = series.title || "Untitled";
+window.currentImage = series.thumbnail || DEFAULT_IMG;
+  const tmdbId = series.tmdbId;
+  if (series.thumbnail) document.getElementById("series-thumbnail").src = series.thumbnail;
+
+  fetch(`https://api.themoviedb.org/3/tv/${tmdbId}?api_key=${API_KEY}`)
+    .then(res => res.json())
+    .then(tmdb => {
+      document.title = tmdb.name || series.title;
+      document.getElementById("page-title").innerText = tmdb.name || series.title;
+      document.getElementById("title").innerText = tmdb.name || series.title;
+      document.getElementById("description").innerText = tmdb.overview || series.description || "No description available.";
+      document.getElementById("banner").src = tmdb.backdrop_path
+        ? `https://image.tmdb.org/t/p/w1280${tmdb.backdrop_path}`
+        : (series.thumbnail || "images/default-img.png");
+
+      populateSeasons(tmdb.seasons);
+loadTrailer(tmdbId); // default trailer
+      // Cast
+fetch(`https://api.themoviedb.org/3/tv/${tmdbId}/credits?api_key=${API_KEY}`)
+  .then(res => res.json())
+  .then(data => {
+
+    const castHTML = data.cast.slice(0, 5).map(a => `
+      <a href="actor.html?id=${a.id}" class="actor">
+
+        <img src="${
+          a.profile_path
+            ? 'https://image.tmdb.org/t/p/w300' + a.profile_path
+            : 'images/default-img.jpg'
+        }" alt="${a.name}">
+
+        <p>${a.name}</p>
+
+      </a>
+    `).join('');
+
+    document.getElementById("actors").innerHTML = castHTML;
+  });
+
+      // Similar series
+      fetch(`https://api.themoviedb.org/3/tv/${tmdbId}/similar?api_key=${API_KEY}`)
+  .then(res => res.json())
+  .then(data => {
+
+    if (!data.results || data.results.length === 0) {
+      document.getElementById("recommended").innerHTML = "<p>No similar series found</p>";
+      return;
+    }
+
+    const recHTML = data.results.slice(0, 10).map(item => `
+      <div class="recommend" onclick="location.href='Series.html?id=${item.id}'">
+        <img src="${
+          item.poster_path
+            ? 'https://image.tmdb.org/t/p/w300' + item.poster_path
+            : 'images/default-img.png'
+        }">
+        <p>${item.name}</p>
+      </div>
+    `).join('');
+
+    document.getElementById("recommended").innerHTML = recHTML;
+
+  })
+  .catch(err => {
+    console.error("Similar series error:", err);
+    document.getElementById("recommended").innerHTML = "<p>Error loading similar series</p>";
+  });
+    }).catch(err => console.error("TMDb fetch error:", err));
+function saveToHistory(item) {
+
+  const fullData = movieData?.[item.id]; // 👈 from Data.js
+
+  let list = JSON.parse(localStorage.getItem("continueWatching") || "[]");
+
+  list = list.filter(i => i.id !== item.id);
+
+  list.unshift({
+    id: item.id,
+    type: item.type,
+    title: item.title || fullData?.title,
+    thumbnail: item.thumbnail || fullData?.thumbnail,
+    link: item.link,
+    time: item.time || 0,
+    duration: item.duration || 0,
+
+    // ✅ THIS IS THE FIX
+    genres: fullData?.genres || [],
+
+    updated: Date.now()
+  });
+
+  localStorage.setItem("continueWatching", JSON.stringify(list));
+  window.dispatchEvent(new Event("historyUpdated"));
+}
+  // Populate Seasons & Episodes
+  function populateSeasons(seasons) {
+    const seasonDisplay = document.getElementById("season-display");
+    const seasonOptions = document.getElementById("season-options");
+    seasonOptions.innerHTML = "";
+    seasons.forEach(s => {
+      if (s.season_number === 0) return;
+      const div = document.createElement("div");
+      div.textContent = `Season ${s.season_number}`;
+      div.dataset.season = s.season_number;
+      div.addEventListener("click", () => {
+        seasonDisplay.textContent = div.textContent;
+        seasonDisplay.dataset.season = div.dataset.season;
+        loadEpisodes(tmdbId, div.dataset.season);
+        loadTrailer(tmdbId, div.dataset.season);
+        seasonOptions.style.display = "none";
+      });
+      seasonOptions.appendChild(div);
+    });
+    seasonDisplay.addEventListener("click", () => {
+      seasonOptions.style.display = seasonOptions.style.display === "block" ? "none" : "block";
+    });
+  }
+
+  function populateEpisodes(episodes) {
+    const episodeDisplay = document.getElementById("episode-display");
+    const episodeOptions = document.getElementById("episode-options");
+    episodeOptions.innerHTML = "";
+    episodes.forEach(ep => {
+      const div = document.createElement("div");
+      div.textContent = `Ep ${ep.episode_number}: ${ep.name}`;
+      div.dataset.episode = ep.episode_number;
+      div.addEventListener("click", () => {
+        episodeDisplay.textContent = div.textContent;
+        episodeDisplay.dataset.episode = div.dataset.episode;
+        episodeOptions.style.display = "none";
+      });
+      episodeOptions.appendChild(div);
+    });
+    episodeDisplay.addEventListener("click", () => {
+      episodeOptions.style.display = episodeOptions.style.display === "block" ? "none" : "block";
+    });
+  }
+
+  function loadEpisodes(tmdbId, seasonNum) {
+    fetch(`https://api.themoviedb.org/3/tv/${tmdbId}/season/${seasonNum}?api_key=${API_KEY}`)
+      .then(res => res.json())
+      .then(season => populateEpisodes(season.episodes))
+      .catch(err => console.error("Season fetch error:", err));
+  }
+
+  // Watch Now button
+  document.getElementById("watch-now").addEventListener("click", () => {
+    const seasonNum = document.getElementById("season-display").dataset.season;
+    const episodeNum = document.getElementById("episode-display").dataset.episode;
+    if (!seasonNum || !episodeNum) {
+      alert("Please select both a season and an episode first.");
+      return;
+    }
+    loadSeriesIframe(seriesId, seasonNum, episodeNum);
+    document.getElementById("iframeContainer").style.display = "flex";
+  });
+
+  document.getElementById("closePopup").addEventListener("click", () => document.getElementById("iframeContainer").style.display = "none");
+}
+
+// Download button
+document.getElementById("download-btn").addEventListener("click", function () {
+  const iframe = document.querySelector("#iframeContainer iframe");
+
+  if (!iframe || !iframe.src) {
+    alert("Please click 'Watch Now' first so the video can load.");
+    return;
+  }
+
+  const videoUrl = iframe.src;
+  const isAndroid = /Android/i.test(navigator.userAgent);
+
+  if (isAndroid) {
+    try {
+      const cleanUrl = videoUrl.replace(/^https?:\/\//, '');
+      const intentUrl = `intent://${cleanUrl}#Intent;scheme=https;package=idm.internet.download.manager;end`;
+      window.location.href = intentUrl;
+    } catch (err) {
+      alert("Error launching 1DM: " + err.message);
+    }
+  } else {
+    const a = document.createElement("a");
+    a.href = videoUrl;
+    a.download = "video.mp4";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+});
+
+
+</script>
+<script>
+/* ===============================
+   ❤️ FAVORITES SYSTEM (FINAL)
+================================ */
+
+function getFavorites() {
+  return JSON.parse(localStorage.getItem("favorites") || "[]");
+}
+
+function saveFavorites(list) {
+  localStorage.setItem("favorites", JSON.stringify(list));
+}
+
+function toggleFavorite(item) {
+  let list = getFavorites();
+
+  const index = list.findIndex(f => f.id === item.id && f.type === item.type);
+
+  if (index !== -1) {
+    list.splice(index, 1); // remove
+  } else {
+    item.updated = Date.now();
+    list.push(item);
+  }
+
+  saveFavorites(list);
+  updateFavIcon(item);
+}
+
+function handleFavClick() {
+  if (!window.currentId) return;
+
+  const item = {
+    id: window.currentId,
+    type: window.currentType,
+    title: window.currentTitle,
+    img: window.currentImage
+  };
+
+  toggleFavorite(item);
+}
+
+function updateFavIcon(item) {
+  const btn = document.getElementById("favBtn");
+  if (!btn) return;
+
+  const list = getFavorites();
+  const exists = list.some(f => f.id === item.id && f.type === item.type);
+
+  btn.classList.toggle("active", exists);
+}
+
+</script>
+<script src="js/theme.js"></script>
+<script>
+// --------------------
+// OPEN POPUP
+// --------------------
+document.querySelectorAll('.openPopupBtn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const popup = document.getElementById(btn.dataset.popup);
+    if (popup) popup.style.display = 'flex';
+    saveToHistory({
+  id: seriesId,
+  type: "series",
+  title: document.getElementById("title").innerText,
+  thumbnail: document.getElementById("series-thumbnail").src,
+  link: `Series.html?id=${seriesId}`,
+  time: 0,
+  duration: 0
+});
+  });
+  
+});
+
+// --------------------
+// CLOSE POPUP
+// --------------------
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('closePopupBtn')) {
+    e.target.closest('.popupOverlay').style.display = 'none';
+  }
+});
+
+// --------------------
+// DRAG ONLY FROM HEADER
+// --------------------
+document.querySelectorAll('.popupHeader').forEach(header => {
+  const popup = header.closest('.popupContent');
+  let dragging = false;
+  let startX = 0, startY = 0, x = 0, y = 0;
+
+  header.addEventListener('mousedown', startDrag);
+  header.addEventListener('touchstart', startDrag, { passive: false });
+
+  function startDrag(e) {
+    dragging = true;
+    const p = e.touches ? e.touches[0] : e;
+    startX = p.clientX - x;
+    startY = p.clientY - y;
+
+    document.addEventListener('mousemove', drag);
+    document.addEventListener('touchmove', drag, { passive: false });
+    document.addEventListener('mouseup', stopDrag);
+    document.addEventListener('touchend', stopDrag);
+  }
+
+  function drag(e) {
+    if (!dragging) return;
+    const p = e.touches ? e.touches[0] : e;
+    x = p.clientX - startX;
+    y = p.clientY - startY;
+    popup.style.transform = `translate(${x}px, ${y}px)`;
+  }
+
+  function stopDrag() {
+    dragging = false;
+    document.removeEventListener('mousemove', drag);
+    document.removeEventListener('touchmove', drag);
+    document.removeEventListener('mouseup', stopDrag);
+    document.removeEventListener('touchend', stopDrag);
+  }
+});
+function triggerHistorySync() {
+  window.dispatchEvent(new Event("historyUpdated"));
+}
+updateFavIcon({
+  id: movieId,
+  type: "series"
+});
+
+</script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+  const checkReady = setInterval(() => {
+    if (window.currentId && window.currentType) {
+      updateFavIcon({
+        id: window.currentId,
+        type: window.currentType
+      });
+      clearInterval(checkReady);
+    }
+  }, 50);
+});
+</script>
+</body>
+</html>

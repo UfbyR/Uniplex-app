@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="referrer" content="no-referrer-when-downgrade">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title id="page-title">Loading...</title>
+
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css" />
+<script src="js/loader.js"></script>
+<style>
+:root{
+  /* Plyr theme variables */
+  --plyr-color-main: var(--button-bg); /* all bars and highlights */
+  --plyr-control-icon-color: #fff;
+  --plyr-control-background: rgba(0,0,0,0.5);
+  --plyr-progress-buffered: #555;
+  --plyr-progress-hover: #e50914;
+/* Plyr custom variables */
+  --plyr-color-main: var(--button-bg); /* Progress, volume, and buttons */
+  --plyr-control-icon-color: #fff;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background-color: var(--bg-color, #121212);
+  color: var(--text-color, #f0f0f0);
+  margin: 0;
+  padding: 0;
+}
+a {
+  text-decoration: none;
+  color: var(--text-color);
+}
+#banner-container { width: 100%; height: 50vh; overflow: hidden; background-color: #000; }
+#banner { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+#movie-details { padding: 20px; }
+#title { font-size: 3rem; font-weight: bold; color: var(--main-color, red); }
+#description { font-size: 1.1rem; margin: 20px 0; }
+#player {
+  width: 1000px;
+  max-width: 900px;
+  aspect-ratio: 16 / 9;
+  background: #000;
+
+
+  
+  border-radius: 10px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.7);
+  background-color: var(--bg-color);
+
+}
+
+/* Customize progress & volume bars */
+
+.plyr__volume {
+  height: 10px !important;          /* make progress thicker */
+  border-radius: 5px;
+}
+/* Volume slider width */
+.plyr__volume--display {
+  width: 40px !important;         /* prevent it from stretching */
+}
+.plyr__progress--buffer,
+.plyr__progress--played,
+.plyr__volume--display ,
+.plyr__progress--played,
+.plyr__volume--display{
+  background-color: var(--main-color);
+
+
+}
+/* Full width progress bar */
+.plyr__controls .plyr__progress {
+  flex: 1 1 auto;                 /* grow to fill available space */
+  margin-right: 10px;
+}
+/* Controls hover */
+.plyr__control:hover {
+  background-color: var(--main-color) !important;
+}
+
+@media (max-width: 600px) {
+  .plyr__controls {
+    flex-wrap: wrap;               /* stack controls on small screens */
+  }
+  .plyr__volume--display {
+    width: 60px !important;        /* smaller volume on mobile */
+    margin-left: 0;
+  }
+.plyr__controls button[data-plyr="settings"],
+.plyr__controls button[data-plyr="pip"] {
+    display: none !important;
+}
+
+/* Show settings button only in fullscreen */
+.plyr--fullscreen .plyr__controls button[data-plyr="settings"],
+.plyr__controls button[data-plyr="pip"] {
+    display: inline-flex;
+}
+}
+/* Always show controls */
+.plyr--video .plyr__controls {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transition: none !important;
+}
+button { padding: 10px 20px; font-weight: bold; border-radius: 5px; border: none; cursor: pointer; background-color: var(--button-bg, red); color: var(--button-text, #fff); margin-right:10px;}
+button:hover { background-color: darkred; }
+#actors, #recommended { display:flex; gap:20px; overflow-x:auto; padding:10px 0; }
+.actor, .recommend { text-align:center; width:130px; flex:0 0 auto; }
+.actor img, .recommend img { width:100%; border-radius:10px; object-fit:cover; height:auto; }
+</style>
+</head>
+<body>
+
+<img id="movie-thumbnail" alt="Movie Poster" style="display:none;" />
+<div id="banner-container">
+  <img id="banner" alt="Movie Banner">
+</div>
+
+<div id="movie-details">
+  <h1 id="title">Loading...</h1>
+  <p id="description"></p>
+
+  <video id="player" class="plyr" controls></video>
+
+
+
+  <h2>Cast</h2>
+  <div id="actors"></div>
+
+  <h2>Similar Movies</h2>
+  <div id="recommended"></div>
+</div>
+
+<script src="https://cdn.plyr.io/3.7.8/plyr.polyfilled.js"></script>
+<script src="data/Data.js"></script>
+<script src="data/Recommend.js"></script>
+<script src="js/theme.js"></script>
+
+<script>
+// ====== Get movie ID and HLS from URL ======
+const urlParams = new URLSearchParams(window.location.search);
+const movieId = urlParams.get("id");
+const hlsLink = urlParams.get("video"); // optional HLS from query
+const DEFAULT_IMG = "images/default-img.png";
+
+// ====== Detect HLS-only mode ======
+const isHLSMode = !!hlsLink && !movieId;
+if(isHLSMode){
+    document.getElementById("banner-container").style.display = "none";
+    document.getElementById("title").style.display = "none";
+    document.getElementById("description").style.display = "none";
+    document.getElementById("actors").style.display = "none";
+    document.getElementById("recommended").style.display = "none";
+    document.body.style.background = "#000";
+}
+
+// ====== Load Movie Data ======
+function loadMovie() {
+    const movie = movieData[movieId];
+
+    // ====== Determine Poster ======
+// ====== Determine Poster ======
+let posterSrc;
+if(isHLSMode){
+    posterSrc = DEFAULT_IMG;
+} else {
+    if(movieId){
+        // Convert movieId to lowercase for the URL
+        const movieIdLower = movieId.toLowerCase();
+        posterSrc = `https://fourhoi.com/${movieIdLower}/cover-n.jpg`;
+    } else {
+        posterSrc = DEFAULT_IMG;
+    }
+}
+
+    // ====== Initialize Plyr ======
+    const player = new Plyr('#player', {
+        controls: ['play','progress', 'current-time', 'mute', 'volume','pip','fullscreen', 'settings',],
+        settings: ['speed'],
+        clickToPlay: true
+    });
+
+    // ====== Load Player Video ======
+    const defaultVideo = hlsLink || movie?.hls;
+    if(defaultVideo){
+        player.source = {
+            type: 'video',
+            poster: posterSrc,
+            sources: [{ src: defaultVideo, type:'application/x-mpegURL' }]
+        };
+    }
+
+    // ====== HLS-only Mode ======
+    if(isHLSMode){
+        document.title = "HLS Player";
+        document.getElementById("page-title").innerText = "HLS Player";
+        return;
+    }
+
+    // ====== Normal Mode Checks ======
+    if(!movieId || !movie){
+        document.body.innerHTML = "<h1>Movie not found</h1>";
+        return;
+    }
+
+    document.title = movie.title || "Untitled";
+    document.getElementById("page-title").innerText = movie.title || "Untitled";
+    document.getElementById("title").innerText = movie.title || "Untitled";
+    document.getElementById("description").innerText = movie.description || "Description not available.";
+
+    const banner = document.getElementById("banner");
+    banner.src = movie.banner || movie.thumbnail || DEFAULT_IMG;
+    banner.onerror = () => banner.src = DEFAULT_IMG;
+
+    const thumb = document.getElementById("movie-thumbnail");
+    thumb.src = movie.thumbnail || DEFAULT_IMG;
+
+    // ====== Cast ======
+if (Array.isArray(movie.cast)) {
+  document.getElementById("actors").innerHTML = movie.cast.map(actor => {
+    const name = actor.name || "Unknown";
+    const slug = name.replace(/\s+/g, "-"); // replace spaces with -
+
+    return `
+      <a href="Actresses.html?id=${slug}" class="actor">
+        <img
+          src="${actor.img || DEFAULT_IMG}"
+          alt="${name}"
+          onerror="this.onerror=null; this.src='${DEFAULT_IMG}';"
+        >
+        <p>${name}</p>
+      </a>
+    `;
+  }).join("");
+}
+
+    // ====== Recommendations ======
+    let recommendedList = Object.entries(movieData)
+        .filter(([id, rec]) => {
+            if(id === movieId) return false;
+            if(movie.type === 'jav') return rec.type === 'jav';
+            return rec.type !== 'jav';
+        });
+
+    // Random shuffle
+    recommendedList.sort(() => Math.random() - 0.5);
+
+    recommendedList = recommendedList.slice(0, 5)
+        .map(([id, rec]) => `
+            <a href="AVs.html?id=${id}" class="recommend">
+                <img src="${rec.thumbnail || DEFAULT_IMG}" alt="${rec.title}">
+                <p>${rec.title}</p>
+            </a>
+        `).join("");
+
+    document.getElementById("recommended").innerHTML = recommendedList;
+}
+loadMovie();
+
+// ====== Fullscreen Button ======
+document.getElementById('fullscreenBtn').addEventListener('click', ()=>{
+    const player = document.querySelector('#player').plyr;
+    player.fullscreen.enter();
+});
+
+// ====== Download Button ======
+document.getElementById('downloadBtn').addEventListener('click', ()=>{
+    const movie = movieData[movieId];
+    const videoSrc = hlsLink || (movie && movie.hls);
+    if(!videoSrc){ alert('HLS link not available'); return; }
+    const a = document.createElement('a');
+    a.href = videoSrc;
+    a.download = 'video.m3u8';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+});
+</script>
+
+</body>
+</html>

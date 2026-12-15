@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title id="page-title">Loading...</title>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/pages.css">
+<script src="js/loader.js"></script>
+</head>
+<body>
+
+  <img id="movie-thumbnail" alt="Movie Poster" />
+
+<div id="banner-container">
+    <img id="banner" alt="Movie Banner">
+    <div id="trailerBox"></div>
+  </div>
+
+  <div id="movie-details">
+  <div class="title-row">
+  <h1 id="title">Loading...</h1>
+  <button id="favBtn" onclick="handleFavClick()" class="fav-btn">
+    <svg class="heart-icon" viewBox="0 0 24 24">
+    <path d="M12 21s-7-4.6-9.5-9C.5 8.2 3 5 6.5 5c2 0 3.5 1 4.5 2
+             1-1 2.5-2 4.5-2C20 5 22.5 8.2 21.5 12
+             19 16.4 12 21 12 21z"/>
+  </svg>
+  </button>
+  </div>
+    <p id="description"></p>
+    <button id="back-button" onclick="history.back()">Back</button>
+  <button class="openPopupBtn btn" data-popup="popup1">Watch Now</button>
+
+<button id="toggleDescBtn" class="btn" style="margin-top:10px; display:none;">
+  Show more
+</button>
+    <button class="download-btn" id="download-btn">Download</button>
+
+  </div>
+    <!-- Embedded iframe directly in page -->
+<div class="popupOverlay" id="popup1">
+  <div class="popupContent">
+    <div class="popupHeader">
+    <button class="closePopupBtn" onclick="location.reload()">X</button>
+        <button class="closePopupBtn">→</button>
+    </div>
+    <div class="popupBody">
+  <div id="iframeContainer"></div>
+  </div>
+</div>
+  </div>
+  
+
+  <div id="acast"><h2>Cast</h2></div>
+  <div id="actors"></div>
+
+  <h2>Similar Movies</h2>
+  <div id="recommended"></div>
+
+  <script src="data/Iframe.js"></script>
+  <script src="data/Data.js"></script>
+    <script>
+    const div = document.getElementById ("acast");
+    div.onclick = function () {
+      location.href= `cast.html?id=${movieId}`
+    }
+  </script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const desc = document.getElementById("description");
+  const btn = document.getElementById("toggleDescBtn");
+
+  if (!desc || !btn) return;
+
+  // Wait until description text is injected
+  setTimeout(() => {
+    if (desc.textContent.trim().length > 120) {
+      desc.classList.add("clamped");
+      btn.style.display = "inline-block";
+    }
+  }, 100);
+
+  btn.addEventListener("click", () => {
+    const isClamped = desc.classList.toggle("clamped");
+    btn.textContent = isClamped ? "Show more" : "Show less";
+  });
+});
+</script>
+<script>
+let trailerKey = null;
+
+// =========================
+// TRAILER FETCH (FIXED SAFE)
+// =========================
+function loadTrailer(tmdbId) {
+
+  fetch(`https://api.themoviedb.org/3/movie/${tmdbId}/videos?api_key=${API_KEY}`)
+    .then(res => res.json())
+    .then(data => {
+
+      const trailer = data.results.find(v =>
+        v.site === "YouTube" &&
+        (v.type === "Trailer" || v.type === "Teaser")
+      );
+
+      if (trailer) {
+        trailerKey = trailer.key;
+        console.log("TRAILER READY:", trailerKey);
+      }
+    })
+    .catch(err => console.log("Trailer error:", err));
+}
+</script>
+<script>
+const banner = document.getElementById("banner");
+const trailerBox = document.getElementById("trailerBox");
+
+banner.addEventListener("click", () => {
+
+  if (!trailerKey) {
+    alert("Trailer not available");
+    return;
+  }
+
+  trailerBox.style.display = "block";
+  banner.style.display = "none";
+
+  trailerBox.innerHTML = `
+  <iframe
+    width="100%"
+    height="100%"
+    src="https://www.youtube.com/embed/${trailerKey}?autoplay=1&mute=0&rel=0&origin=https://www.youtube.com"
+    frameborder="0"
+    allow="autoplay; encrypted-media"
+    allowfullscreen>
+  </iframe>
+`;
+
+  setTimeout(() => {
+    trailerBox.innerHTML = "";
+    trailerBox.style.display = "none";
+    banner.style.display = "block";
+  }, 180000);
+});
+</script>
+<script>
+const API_KEY = "f158e281879a60794ba358e410b705f1";
+const DEFAULT_POSTER = "images/default-img.png";
+const urlParams = new URLSearchParams(window.location.search);
+const movieId = urlParams.get("id");
+
+if (!movieId || !movieData[movieId] || movieData[movieId].type !== "movie") {
+  document.body.innerHTML = "<h1>Movie not found</h1>";
+} else {
+  const movie = movieData[movieId];
+  window.currentId = movieId;
+window.currentType = "movie";
+window.currentTitle = movie.title || "Untitled";
+window.currentImage = movie.thumbnail || DEFAULT_IMG;
+  const tmdbId = movie.tmdbId;
+
+  if (movie.thumbnail) {
+    const thumb = document.getElementById("movie-thumbnail");
+    thumb.src = movie.thumbnail;
+    thumb.style.display = "none";
+  }
+
+  fetch(`https://api.themoviedb.org/3/movie/${tmdbId}?api_key=${API_KEY}`)
+    .then(res => res.json())
+    .then(tmdb => {
+      document.title = tmdb.title || movie.title;
+      document.getElementById("page-title").innerText = tmdb.title || movie.title;
+      document.getElementById("title").innerText = tmdb.title || movie.title;
+      document.getElementById("description").innerText = tmdb.overview || movie.description || "No description available.";
+      document.getElementById("banner").src = tmdb.backdrop_path 
+        ? `https://image.tmdb.org/t/p/w1280${tmdb.backdrop_path}` 
+        : (movie.banner || movie.thumbnail || "images/default-img.png");
+loadTrailer(tmdbId);
+      // Cast
+      fetch(`https://api.themoviedb.org/3/movie/${tmdbId}/credits?api_key=${API_KEY}`)
+  .then(res => res.json())
+  .then(data => {
+
+    const castHTML = data.cast.slice(0, 5).map(actor => `
+      <a href="actor.html?id=${actor.id}" class="actor">
+
+        <img src="${
+          actor.profile_path
+            ? `https://image.tmdb.org/t/p/w300${actor.profile_path}`
+            : DEFAULT_POSTER
+        }">
+
+        <p>${actor.name}</p>
+
+      </a>
+    `).join('');
+
+    document.getElementById("actors").innerHTML = castHTML;
+  });
+
+      // Recommendations
+      fetch(`https://api.themoviedb.org/3/movie/${tmdbId}/similar?api_key=${API_KEY}`)
+        .then(res => res.json())
+        .then(data => {
+          const recHTML = data.results.slice(0, 5).map(movie => `
+            <div class="recommend">
+              <img src="${movie.poster_path?`https://image.tmdb.org/t/p/w300${movie.poster_path}` :DEFAULT_POSTER}">
+              <p>${movie.title}</p>
+            </div>`).join('');
+          document.getElementById("recommended").innerHTML = recHTML;
+        });
+    });
+}
+
+// Embed iframe directly when Watch Now is clicked
+
+function saveToHistory(item) {
+
+  const fullData = movieData?.[item.id]; // 👈 from Data.js
+
+  let list = JSON.parse(localStorage.getItem("continueWatching") || "[]");
+
+  list = list.filter(i => i.id !== item.id);
+
+  list.unshift({
+    id: item.id,
+    type: item.type,
+    title: item.title || fullData?.title,
+    thumbnail: item.thumbnail || fullData?.thumbnail,
+    link: item.link,
+    time: item.time || 0,
+    duration: item.duration || 0,
+
+    // ✅ THIS IS THE FIX
+    genres: fullData?.genres || [],
+
+    updated: Date.now()
+  });
+
+  localStorage.setItem("continueWatching", JSON.stringify(list));
+  window.dispatchEvent(new Event("historyUpdated"));
+}
+    const iframeContainer = document.getElementById("iframeContainer");      
+
+    // Load iframe only if it doesn't exist      
+    if (!iframeContainer.querySelector("iframe")) {      
+        loadMovieIframe(movieId); // This function should append the iframe to iframeContainer  
+        
+    }      
+
+
+// Download button
+document.getElementById("download-btn").addEventListener("click", function () {
+  const iframe = document.querySelector("#iframeContainer iframe");
+
+  if (!iframe || !iframe.src) {
+    alert("Please click 'Watch Now' first so the video can load.");
+    return;
+  }
+
+  const videoUrl = iframe.src;
+  const isAndroid = /Android/i.test(navigator.userAgent);
+
+  if (isAndroid) {
+    try {
+      const cleanUrl = videoUrl.replace(/^https?:\/\//, '');
+      const intentUrl = `intent://${cleanUrl}#Intent;scheme=https;package=idm.internet.download.manager;end`;
+      window.location.href = intentUrl;
+    } catch (err) {
+      alert("Error launching 1DM: " + err.message);
+    }
+  } else {
+    const a = document.createElement("a");
+    a.href = videoUrl;
+    a.download = "video.mp4";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+});
+</script>
+<script>
+/* ===============================
+   ❤️ FAVORITES SYSTEM (FINAL)
+================================ */
+
+function getFavorites() {
+  return JSON.parse(localStorage.getItem("favorites") || "[]");
+}
+
+function saveFavorites(list) {
+  localStorage.setItem("favorites", JSON.stringify(list));
+}
+
+function toggleFavorite(item) {
+  let list = getFavorites();
+
+  const index = list.findIndex(f => f.id === item.id && f.type === item.type);
+
+  if (index !== -1) {
+    list.splice(index, 1); // remove
+  } else {
+    item.updated = Date.now();
+    list.push(item);
+  }
+
+  saveFavorites(list);
+  updateFavIcon(item);
+}
+
+function handleFavClick() {
+  if (!window.currentId) return;
+
+  const item = {
+    id: window.currentId,
+    type: window.currentType,
+    title: window.currentTitle,
+    img: window.currentImage
+  };
+
+  toggleFavorite(item);
+}
+
+function updateFavIcon(item) {
+  const btn = document.getElementById("favBtn");
+  if (!btn) return;
+
+  const list = getFavorites();
+  const exists = list.some(f => f.id === item.id && f.type === item.type);
+
+  btn.classList.toggle("active", exists);
+}
+
+</script>
+<script src="js/theme.js"></script>
+<script>
+// --------------------
+// OPEN POPUP
+// --------------------
+document.querySelectorAll('.openPopupBtn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const popup = document.getElementById(btn.dataset.popup);
+    if (popup) popup.style.display = 'flex';
+    saveToHistory({
+  id: movieId,
+  type: "movie",
+  title: document.getElementById("title").innerText,
+  thumbnail: document.getElementById("movie-thumbnail").src,
+  link: `Movie.html?id=${movieId}`,
+  time: 0,
+  duration: 0
+});
+  });
+});
+
+// --------------------
+// CLOSE POPUP
+// --------------------
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('closePopupBtn')) {
+    e.target.closest('.popupOverlay').style.display = 'none';
+  }
+});
+
+// --------------------
+// DRAG ONLY FROM HEADER
+// --------------------
+document.querySelectorAll('.popupHeader').forEach(header => {
+  const popup = header.closest('.popupContent');
+  let dragging = false;
+  let startX = 0, startY = 0, x = 0, y = 0;
+
+  header.addEventListener('mousedown', startDrag);
+  header.addEventListener('touchstart', startDrag, { passive: false });
+
+  function startDrag(e) {
+    dragging = true;
+    const p = e.touches ? e.touches[0] : e;
+    startX = p.clientX - x;
+    startY = p.clientY - y;
+
+    document.addEventListener('mousemove', drag);
+    document.addEventListener('touchmove', drag, { passive: false });
+    document.addEventListener('mouseup', stopDrag);
+    document.addEventListener('touchend', stopDrag);
+  }
+
+  function drag(e) {
+    if (!dragging) return;
+    const p = e.touches ? e.touches[0] : e;
+    x = p.clientX - startX;
+    y = p.clientY - startY;
+    popup.style.transform = `translate(${x}px, ${y}px)`;
+  }
+
+  function stopDrag() {
+    dragging = false;
+    document.removeEventListener('mousemove', drag);
+    document.removeEventListener('touchmove', drag);
+    document.removeEventListener('mouseup', stopDrag);
+    document.removeEventListener('touchend', stopDrag);
+  }
+});
+function triggerHistorySync() {
+  window.dispatchEvent(new Event("historyUpdated"));
+}
+updateFavIcon({
+  id: movieId,
+  type: "movie"
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  const checkReady = setInterval(() => {
+    if (window.currentId && window.currentType) {
+      updateFavIcon({
+        id: window.currentId,
+        type: window.currentType
+      });
+      clearInterval(checkReady);
+    }
+  }, 50);
+});
+</script>
+  
+</body>
+</html>

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Random Pick Popup</title>
+  <link rel="stylesheet" href="css/theme.css">
+<style>
+/* === THEME VARIABLES === */
+
+
+/* Pink Theme */
+
+
+/* === BASE BODY === */
+body {
+  background: var(--bg-color);
+  color: var(--text-color);
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 100px 20px;
+  margin: 0;
+}
+
+/* === RANDOM PICK BUTTON === */
+#randomPickBtn {
+  background-color: var(--button-bg);
+  color: var(--button-text);
+  border: none;
+  padding: 14px 24px;
+  font-size: 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+#randomPickBtn:hover {
+  background-color: #b20710;
+}
+
+/* === MODAL STYLING === */
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 9999;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.modal-content {
+  background: var(--card-bg);
+  color: var(--text-color);
+  padding: 30px;
+  border-radius: 10px;
+  text-align: center;
+  max-width: 400px;
+  width: 100%;
+  box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+}
+
+/* === BUTTONS INSIDE MODAL === */
+.button-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.button-grid button {
+  background-color: var(--button-bg);
+  color: var(--button-text);
+  border: none;
+  padding: 12px;
+  border-radius: 6px;
+  font-size: 16px;
+  transition: background 0.3s ease;
+  cursor: pointer;
+}
+
+.button-grid button:hover {
+  background-color: #b20710;
+}
+
+/* === CLOSE BUTTON === */
+.close-btn {
+  background: transparent;
+  color: #ccc;
+  border: none;
+  font-size: 14px;
+  margin-top: 10px;
+  cursor: pointer;
+}
+
+.close-btn:hover {
+  color: #fff;
+}
+
+/* === BACK BUTTON === */
+#back-button {
+  background-color: var(--main-color);
+  border: none;
+  color: white;
+  padding: 10px 20px;
+  font-size: 1rem;
+  cursor: pointer;
+  border-radius: 5px;
+  margin-right: 10px;
+  transition: background-color 0.3s ease;
+}
+
+#back-button:hover {
+  background-color: #b20710;
+}
+</style>
+</head>
+<body>
+ <button id="back-button" onclick="history.back()">Back</button>
+<button id="randomPickBtn">🎲 Random Pick</button>
+
+<div id="randomModal" class="modal">
+  <div class="modal-content">
+    <h2>🎬 What do you want to watch?</h2>
+    <div class="button-grid" id="categoryButtons">
+      <!-- Category buttons inserted here -->
+    </div>
+    <button class="close-btn" onclick="closeModal()">Cancel</button>
+  </div>
+</div>
+<script src="data/Data.js"></script>
+<script>
+/* ================= GET IDS BY TYPE ================= */
+function getIdsByType(type) {
+  if (!window.movieArray) return [];
+
+  return window.movieArray
+    .filter(item => item.type === type)
+    .map(item => item.id);
+}
+
+/* ================= RANDOM PICK ================= */
+function getRandomFromArray(arr) {
+  if (!arr || arr.length === 0) {
+    alert("No content available in this category.");
+    return null;
+  }
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+/* ================= HANDLE PICK ================= */
+function handlePick(type) {
+
+  // 🔒 Restrict JAV / AAV
+  if ((type === "jav" || type === "av") && !checkJavUnlocked()) {
+    alert("Unlock AV to access this.");
+    return;
+  }
+
+  const ids = getIdsByType(type);
+  const id = getRandomFromArray(ids);
+
+  if (!id) return;
+
+  let url = "";
+
+  if (type === "movie") url = `Movie.html?id=${id}`;
+  else if (type === "series") url = `Series.html?id=${id}`;
+  else if (type === "anime") url = `Anime.html?id=${id}`;
+  else if (type === "jav" || type === "av") url = `AVs.html?id=${id}`;
+
+  if (url) {
+    window.location.href = url;
+  }
+
+  closeModal();
+}
+
+/* ================= JAV UNLOCK CHECK ================= */
+function checkJavUnlocked() {
+  return localStorage.getItem("javUnlocked") === "true";
+}
+
+/* ================= SHOW CATEGORY BUTTONS ================= */
+function showCategoryButtons() {
+  const container = document.getElementById("categoryButtons");
+  container.innerHTML = '';
+
+  const categories = [
+    { key: 'movie', label: '🎬 Movie' },
+    { key: 'series', label: '📺 Series' },
+    { key: 'anime', label: '🎌 Anime' }
+  ];
+
+  // Add JAV/AAV only if unlocked
+  if (checkJavUnlocked()) {
+    categories.push({ key: 'jav', label: '🔥 JAV' });
+    categories.push({ key: 'av', label: '💋 AAV' });
+  }
+
+  categories.forEach(cat => {
+    const btn = document.createElement("button");
+    btn.textContent = cat.label;
+    btn.onclick = () => handlePick(cat.key);
+    container.appendChild(btn);
+  });
+}
+
+/* ================= MODAL CONTROL ================= */
+document.getElementById("randomPickBtn").addEventListener("click", () => {
+  showCategoryButtons();
+  document.getElementById("randomModal").style.display = "flex";
+});
+
+function closeModal() {
+  document.getElementById("randomModal").style.display = "none";
+}
+</script>
+<script src="js/theme.js"></script>
+<script src="js/18res.js"></script>
+<script src="js/loader.js"></script>
+</body>
+</html>
