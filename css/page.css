@@ -1,0 +1,55 @@
+/* page.css — shared page utilities UNIPLEX 2.0 */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'Outfit', Arial, sans-serif;
+  background: var(--bg-color);
+  color: var(--text-color);
+  overflow-x: hidden;
+}
+
+a { text-decoration: none; color: var(--text-color); }
+
+main {
+  padding-top: 68px;
+  padding-bottom: 90px;
+}
+
+.section { margin: 6px 0 18px; }
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 16px 6px;
+}
+
+.section-title {
+  font-family: 'Outfit', Arial, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  margin: 0; padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-title::before {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  height: 14px;
+  background: var(--main-color);
+  border-radius: 2px;
+  box-shadow: 0 0 8px rgba(var(--main-rgb), 0.5);
+}
+
+.hidden { display: none; }
+
+.loader {
+  text-align: center;
+  padding: 20px;
+  color: var(--text-muted);
+}

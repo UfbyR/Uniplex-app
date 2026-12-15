@@ -1,0 +1,309 @@
+/* =========================
+   ROOT BASE — UNIPLEX 2.0
+========================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap');
+
+:root {
+  --font: 'Outfit', 'Arial', sans-serif;
+  --button-text: #fff;
+  --bg-color: #080b12;
+  --bg-surface: #0d1117;
+  --bg-elevated: #13192a;
+  --text-color: #e8eaf2;
+  --text-muted: #7c8498;
+  --card-bg: rgba(255,255,255,0.04);
+  --card-border: rgba(255,255,255,0.07);
+  --glass-bg: rgba(13,17,23,0.85);
+  --glass-border: rgba(255,255,255,0.08);
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+  --shadow-md: 0 8px 30px rgba(0,0,0,0.5);
+  --shadow-glow: 0 0 40px rgba(var(--main-rgb),0.25);
+  --main-color: #e50914;
+  --main-rgb: 229,9,20;
+  --main-dim: rgba(229,9,20,0.12);
+  --button-bg: #e50914;
+  --button-bg-hover: #ff2030;
+  --card-hover: rgba(229,9,20,0.15);
+}
+
+/* =========================
+   MODE SYSTEM
+========================= */
+[data-mode="dark"] {
+  --bg-color: #080b12;
+  --bg-surface: #0d1117;
+  --bg-elevated: #13192a;
+  --text-color: #e8eaf2;
+  --text-muted: #7c8498;
+}
+
+[data-mode="light"] {
+  --bg-color: #f0f2f8;
+  --bg-surface: #ffffff;
+  --bg-elevated: #eaecf4;
+  --text-color: #0d1117;
+  --text-muted: #5a637a;
+  --card-bg: rgba(0,0,0,0.04);
+  --card-border: rgba(0,0,0,0.07);
+  --glass-bg: rgba(255,255,255,0.9);
+  --glass-border: rgba(0,0,0,0.08);
+}
+
+/* =========================
+   COLOR THEMES
+========================= */
+[data-theme="red"] {
+  --main-color: #e50914;
+  --main-rgb: 229,9,20;
+  --main-dim: rgba(229,9,20,0.12);
+  --button-bg: #e50914;
+  --button-bg-hover: #ff2030;
+  --card-hover: rgba(229,9,20,0.15);
+}
+
+[data-theme="pink"] {
+  --main-color: #fc7a9c;
+  --main-rgb: 252,122,156;
+  --main-dim: rgba(252,122,156,0.12);
+  --button-bg: #fc7a9c;
+  --button-bg-hover: #f93a6b;
+  --card-hover: rgba(252,122,156,0.15);
+}
+
+[data-theme="blue"] {
+  --main-color: #3b82f6;
+  --main-rgb: 59,130,246;
+  --main-dim: rgba(59,130,246,0.12);
+  --button-bg: #3b82f6;
+  --button-bg-hover: #2563eb;
+  --card-hover: rgba(59,130,246,0.15);
+}
+
+[data-theme="purple"] {
+  --main-color: #8b5cf6;
+  --main-rgb: 139,92,246;
+  --main-dim: rgba(139,92,246,0.12);
+  --button-bg: #8b5cf6;
+  --button-bg-hover: #6d28d9;
+  --card-hover: rgba(139,92,246,0.15);
+}
+
+[data-theme="green"] {
+  --main-color: #22c55e;
+  --main-rgb: 34,197,94;
+  --main-dim: rgba(34,197,94,0.12);
+  --button-bg: #22c55e;
+  --button-bg-hover: #16a34a;
+  --card-hover: rgba(34,197,94,0.15);
+}
+
+[data-theme="orange"] {
+  --main-color: #f97316;
+  --main-rgb: 249,115,22;
+  --main-dim: rgba(249,115,22,0.12);
+  --button-bg: #f97316;
+  --button-bg-hover: #ea580c;
+  --card-hover: rgba(249,115,22,0.15);
+}
+
+[data-theme="cyan"] {
+  --main-color: #06b6d4;
+  --main-rgb: 6,182,212;
+  --main-dim: rgba(6,182,212,0.12);
+  --button-bg: #06b6d4;
+  --button-bg-hover: #0891b2;
+  --card-hover: rgba(6,182,212,0.15);
+}
+
+/* =========================
+   SPECIAL MODES
+========================= */
+[data-theme="stranger"] {
+  --main-color: #ff0040;
+  --main-rgb: 255,0,64;
+  --main-dim: rgba(255,0,64,0.12);
+  --button-bg: #ff0040;
+  --button-bg-hover: #ff1a5c;
+  --card-hover: rgba(255,0,64,0.15);
+  --bg-color: #040406;
+  --bg-surface: #08080d;
+  --bg-elevated: #0d0d14;
+  --text-color: #ffccd5;
+  --card-bg: rgba(255,255,255,0.03);
+  --card-eef: url(../images/effect/gate.png);
+}
+
+[data-theme="jav"] {
+  --main-color: #f48fb1;
+  --main-rgb: 244,143,177;
+  --main-dim: rgba(244,143,177,0.12);
+  --button-bg: #f8bbd0;
+  --button-bg-hover: #f06292;
+  --card-hover: rgba(252,122,156,0.15);
+  --card-eef: url(../images/effect/javj.png);
+  --bg-color: #0a0005;
+  --bg-surface: #120009;
+  --bg-elevated: #1a0a12;
+  --text-color: #ffe6f2;
+  --card-bg: rgba(255,200,230,0.04);
+}
+
+[data-theme="resident"] {
+  --main-color: #00ff88;
+  --main-rgb: 0,255,136;
+  --main-dim: rgba(0,255,136,0.12);
+  --button-bg: #00ff88;
+  --button-bg-hover: #00cc6a;
+  --card-hover: rgba(0,255,136,0.15);
+  --card-eef: url(../images/effect/t-virus.png);
+  --bg-color: #040a04;
+  --bg-surface: #080f08;
+  --bg-elevated: #0d160d;
+  --text-color: #b6ffda;
+  --card-bg: rgba(0,255,136,0.03);
+}
+
+/* =========================
+   STRANGER BASE EFFECTS
+========================= */
+body[data-theme="stranger"] {
+  position: relative;
+  overflow-x: hidden;
+  text-shadow: 0 0 6px rgba(255,0,64,0.4);
+  animation: strangerFlicker 3s infinite;
+}
+
+body[data-theme="stranger"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle, transparent 40%, rgba(0,0,0,0.9));
+  z-index: 10;
+}
+
+.fog-layer {
+  position: fixed;
+  inset: -50%;
+  background: url("../images/effect/fog.png") repeat;
+  opacity: 0.15;
+  animation: fogMove 80s linear infinite;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.claw {
+  position: fixed;
+  width: 120px;
+  height: 120px;
+  background: url("../images/effect/claw.png") no-repeat center;
+  background-size: contain;
+  pointer-events: none;
+  animation: clawFade 1.5s ease-out forwards;
+  z-index: 9999;
+}
+
+.glitch-flash {
+  position: fixed;
+  inset: 0;
+  background: white;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 9999;
+  animation: flash 0.2s ease;
+}
+
+body[data-theme="stranger"] .card:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 30px rgba(255,0,64,0.5);
+}
+
+/* =========================
+   RESIDENT EVIL EFFECTS
+========================= */
+body[data-theme="resident"] {
+  font-family: monospace;
+}
+
+body[data-theme="resident"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: rgba(0, 20, 0, 0.3);
+  z-index: 10;
+}
+
+body[data-theme="resident"]::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0,255,136,0.04) 0px,
+    rgba(0,255,136,0.04) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  z-index: 11;
+}
+
+body[data-theme="resident"] .card {
+  border: 1px solid rgba(0,255,136,0.2);
+  background: rgba(0,255,136,0.03);
+}
+
+/* =========================
+   JAV MODE
+========================= */
+body[data-theme="jav"] {
+  letter-spacing: 0.3px;
+}
+
+body[data-theme="jav"] .card {
+  background: rgba(255,255,255,0.04);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+/* =========================
+   ANIMATIONS
+========================= */
+@keyframes strangerFlicker {
+  0%,100% { opacity: 1; }
+  48% { opacity: 0.92; }
+  50% { opacity: 0.65; }
+  52% { opacity: 1; }
+}
+
+@keyframes fogMove {
+  from { transform: translate(0,0); }
+  to { transform: translate(-600px, -400px); }
+}
+
+@keyframes clawFade {
+  0% { opacity: 0; transform: scale(0.6) rotate(0deg); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.2) rotate(10deg); }
+}
+
+@keyframes flash {
+  0% { opacity: 0; }
+  50% { opacity: 0.4; }
+  100% { opacity: 0; }
+}
+
+@keyframes pulseEffect {
+  0% { transform: scale(1); box-shadow: 0 0 0 rgba(0,255,136,0); }
+  50% { transform: scale(1.02); box-shadow: 0 0 25px rgba(0,255,136,0.3); }
+  100% { transform: scale(1); box-shadow: 0 0 0 rgba(0,255,136,0); }
+}
+
+.pulse {
+  animation: pulseEffect 2.5s ease-in-out infinite;
+}
